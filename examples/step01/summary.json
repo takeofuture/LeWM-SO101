@@ -1,0 +1,98 @@
+{
+  "goal_source": "adapted reference image every 5 frames, fixed marker",
+  "settings": {
+    "episode": 109,
+    "seed": 42,
+    "origin": 24,
+    "samples": 512,
+    "iterations": 12,
+    "batch": 128,
+    "gl": "egl",
+    "device": "cuda",
+    "jaw_bodies": null
+  },
+  "origin": 24,
+  "goal": 49,
+  "plans": [
+    {
+      "frame": 24,
+      "horizon": 5,
+      "mean_predicted_waypoint_mse": 0.023900046944618225,
+      "seconds": 1.877404601999956,
+      "observed_waypoint_mse": 0.0012258706847205758,
+      "ee_error_mm": 1.8570954421795431
+    },
+    {
+      "frame": 29,
+      "horizon": 4,
+      "mean_predicted_waypoint_mse": 0.014546919614076614,
+      "seconds": 1.3339127680000047,
+      "observed_waypoint_mse": 0.0008508549653925002,
+      "ee_error_mm": 1.98374712394255
+    },
+    {
+      "frame": 34,
+      "horizon": 3,
+      "mean_predicted_waypoint_mse": 0.012204241938889027,
+      "seconds": 1.0045674399999598,
+      "observed_waypoint_mse": 0.01827055774629116,
+      "ee_error_mm": 5.345185826982835
+    },
+    {
+      "frame": 39,
+      "horizon": 2,
+      "mean_predicted_waypoint_mse": 0.014910725876688957,
+      "seconds": 0.6673958559999846,
+      "observed_waypoint_mse": 0.03227745369076729,
+      "ee_error_mm": 14.485923751011127
+    },
+    {
+      "frame": 44,
+      "horizon": 1,
+      "mean_predicted_waypoint_mse": 0.01822994463145733,
+      "seconds": 0.33421530800001165,
+      "observed_waypoint_mse": 0.04982112720608711,
+      "ee_error_mm": 16.761145981088553
+    }
+  ],
+  "expert": {
+    "cube_rise_mm": 253.8345606554232,
+    "cube_final_error_mm": 0.0,
+    "ee_final_error_mm": 0.0,
+    "latent_goal_mse": 0.0
+  },
+  "mpc": {
+    "cube_rise_mm": 234.48145634876082,
+    "cube_final_error_mm": 15.821930997861271,
+    "ee_final_error_mm": 16.761145981088553,
+    "latent_goal_mse": 0.04982112720608711
+  },
+  "original_cube_m": [
+    0.5219829829537319,
+    0.00035602939575968273,
+    0.02
+  ],
+  "initial_cube_m": [
+    0.5219829829537319,
+    0.0,
+    0.02
+  ],
+  "branch_cube_m": [
+    0.5219829829537319,
+    0.0,
+    0.019960724713708983
+  ],
+  "gripper_command": 1.0,
+  "final_rise_mm": 233.0757833353235,
+  "method": "Yaw-aligned expert prefix + LeWM XZ MPC, fixed close",
+  "jaw_bodies": [
+    "ur5e/robotiq/left_pad",
+    "ur5e/robotiq/right_pad"
+  ],
+  "branch_jaw_error_deg": -1.703197257077407,
+  "max_jaw_error_deg": 2.1707498422134517,
+  "reference_final_lift_mm": 245.02639132337336,
+  "frame_count": 50,
+  "action_count": 49,
+  "env_seed": 42
+}
