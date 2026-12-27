@@ -955,11 +955,171 @@ scene_box.xml OK nq = 13 nu = 6
 
 ### 11.8 学習済み世界モデルの取得
 
-準備中（Coming Soon）
+本研究では、Hugging Faceで公開されている
+Cube操作タスク用の学習済みLeWorldModel（LeWM）を使用します。
+
+SO-101への動作転移にあたり、追加学習（Fine-tuning）は実施していません。
+
+#### 11.8.1 Pretrained Model
+
+| Item | Value |
+|---|---|
+| Model | LeWorldModel (LeWM) |
+| Task | Cube Manipulation |
+| Model Size | 72.3 MB |
+| Fine-tuning | None |
+| Provider | Hugging Face |
+
+- [LeWM Cube Pretrained Model](https://huggingface.co/quentinll/lewm-cube)
+
+#### 11.8.2 モデルのダウンロード
+
+```bash
+cd /opt/LeWM-SO101
+
+mkdir -p checkpoints/hf_cube
+
+time curl -fL --retry 5 -C - \
+    https://huggingface.co/quentinll/lewm-cube/resolve/main/config.json \
+    -o checkpoints/hf_cube/config.json
+
+time curl -fL --retry 5 -C - \
+    https://huggingface.co/quentinll/lewm-cube/resolve/main/weights.pt \
+    -o checkpoints/hf_cube/weights.pt
+```
+
+#### 11.8.3 ダウンロード結果の確認
+
+```bash
+ls -lh checkpoints/hf_cube/
+
+cat checkpoints/hf_cube/config.json
+```
+
+Expected output
+
+```text
+checkpoints/
+└── hf_cube/
+    ├── config.json
+    └── weights.pt
+```
+
+| File | Size |
+|---|---:|
+| config.json | 1,313 bytes |
+| weights.pt | 72,291,425 bytes |
+
+#### 11.8.4 Model Architecture
+
+取得したconfig.jsonに基づくモデル構成は以下のとおりです。
+
+| Parameter | Value |
+|---|---|
+| Model | LeWorldModel |
+| Architecture | JEPA |
+| Encoder | Vision Transformer Tiny |
+| Image Size | 224 × 224 |
+| Patch Size | 14 × 14 |
+| History Frames | 3 |
+| Latent Dimension | 192 |
+| Predictor Depth | 6 |
+| Attention Heads | 16 |
+| Attention Head Dimension | 64 |
+| Action Input Dimension | 25 |
+| Action Embedding Dimension | 192 |
+| MLP Hidden Dimension | 2048 |
+| Dropout | 0.1 |
+
+学習済みモデルはGitHubリポジトリに含めていません。
+上記コマンドを使用して取得してください。
 
 ### 11.9 Expertデータセットの取得・展開
 
+本研究では、Hugging Faceで公開されている
+LeWM Cubeタスク用のExpertデータセットを使用します。
+
+追加学習は実施しませんが、以下の処理にExpertデータを使用します。
+
+- 初期状態の取得
+- 初期接近動作（Expert Prefix）の再現
+- MPCの中間目標画像の生成
+- 行動データの平均値・標準偏差の算出
+- Expert軌道と世界モデルによる計画結果の比較評価
+
+#### 11.9.1 Dataset
+
+| Item | Value |
+|---|---|
+| Dataset | LeWM Cube |
+| File | cube_single_expert.tar.zst |
+| Compressed Size | 46.2 GB (43.0 GiB) |
+| Compression | Zstandard |
+| Episode Used | 109 |
+| Download Time | 5 min 35 sec (AWS EC2実測値) |
+
+- [LeWM Cube Expert Dataset](https://huggingface.co/datasets/quentinll/lewm-cube)
+
+#### 11.9.2 ディスク容量の確認
+
+ダウンロード前にディスクの空き容量を確認してください。
+
+```bash
+df -h /opt
+```
+
+圧縮ファイルの保存領域（約46.2 GB）に加えて、
+推論用データの展開領域が必要です。
+
+#### 11.9.3 データセットのダウンロード
+
+```bash
+cd /opt/LeWM-SO101
+
+mkdir -p datasets
+
+time curl -fL --retry 5 -C - \
+    https://huggingface.co/datasets/quentinll/lewm-cube/resolve/main/cube_single_expert.tar.zst \
+    -o datasets/cube_single_expert.tar.zst
+```
+
+ダウンロードが途中で中断された場合は、
+同じコマンドを再実行することで途中から再開できます。
+
+#### 11.9.4 ダウンロード結果の確認
+
+```bash
+ls -lh datasets/
+```
+
+Expected output
+
+```text
+datasets/
+└── cube_single_expert.tar.zst    43G
+```
+
+今回の実験ではCubeタスクのみを対象としているため、
+PushTなどの他タスク用データセットは不要です。
+
+#### 11.9.5 推論用データの抽出
+
 準備中（Coming Soon）
+
+#### 11.9.6 ダウンロード対象ファイル一覧
+
+| Directory | File | Size |
+|---|---|---:|
+| checkpoints/hf_cube/ | config.json | 1.3 KB |
+| checkpoints/hf_cube/ | weights.pt | 72.3 MB |
+| datasets/ | cube_single_expert.tar.zst | 46.2 GB |
+
+> **Note**
+>
+> 学習済みモデルおよびデータセットはGitHubの管理対象外です。
+> `.gitignore` により、それぞれのディレクトリを除外しています。
+>
+> 本リポジトリをクローンした後、上記のダウンロード手順を実行してください。
 
 ### 11.10 環境の再起動時
 
