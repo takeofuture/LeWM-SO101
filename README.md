@@ -836,7 +836,122 @@ GPU Test     : tensor([1., 1., 1.], device='cuda:0')
 
 ### 11.7 外部ライブラリ・ロボットモデルの準備
 
-準備中（Coming Soon）
+本プロジェクトでは、実験環境の再現性を確保するため、
+LeWorldModelのソースコードおよびMuJoCo Menagerieの
+SO-101ロボットモデルを `external/` ディレクトリに同梱しています。
+
+本リポジトリをクローンした場合、これらの外部リポジトリを
+個別にダウンロードする必要はありません。
+
+#### 11.7.1 外部リポジトリ
+
+| Repository | Purpose | Size |
+|---|---|---:|
+| [LeWorldModel](https://github.com/lucas-maes/le-wm) | 世界モデル・推論 | 5.9 MB |
+| [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/main/robotstudio_so101) | SO-101ロボットモデル | 19 MB |
+
+MuJoCo Menagerieについては、本実験で使用する
+`robotstudio_so101` ディレクトリのみを収録しています。
+
+各外部コードおよびモデルには、オリジナルのライセンスが適用されます。
+
+#### 11.7.2 ディレクトリ構成
+
+```text
+external/
+├── le-wm/
+│   ├── LICENSE
+│   ├── README.md
+│   ├── assets/
+│   ├── config/
+│   ├── eval.py
+│   ├── jepa.py
+│   ├── module.py
+│   ├── train.py
+│   └── utils.py
+│
+└── mujoco_menagerie/
+    └── robotstudio_so101/
+        ├── LICENSE
+        ├── README.md
+        ├── CHANGELOG.md
+        ├── assets/
+        ├── scene.xml
+        ├── scene_box.xml
+        ├── so101.png
+        └── so101.xml
+```
+
+#### 11.7.3 LeWMおよびMuJoCoモデルの読み込み確認
+
+以下のコマンドで、世界モデルの主要クラスと
+SO-101の物理モデルが正常に読み込めることを確認します。
+
+```bash
+cd /opt/LeWM-SO101
+
+python - <<'PY'
+import sys
+from pathlib import Path
+
+ROOT = Path.cwd()
+
+sys.path.insert(0, str(ROOT / "external/le-wm"))
+
+print("=== LeWM ===")
+
+from jepa import JEPA
+from module import ARPredictor, Embedder, MLP
+
+print("JEPA        : OK")
+print("ARPredictor : OK")
+print("Embedder    : OK")
+print("MLP         : OK")
+
+print("\n=== MuJoCo SO-101 ===")
+
+import mujoco
+
+model_dir = ROOT / "external/mujoco_menagerie/robotstudio_so101"
+
+for name in ["so101.xml", "scene.xml", "scene_box.xml"]:
+    model = mujoco.MjModel.from_xml_path(str(model_dir / name))
+    print(name, "OK",
+          "nq =", model.nq,
+          "nu =", model.nu)
+
+print("\n=== ALL IMPORTS PASSED ===")
+PY
+```
+
+#### 11.7.4 実行結果
+
+```text
+=== LeWM ===
+JEPA        : OK
+ARPredictor : OK
+Embedder    : OK
+MLP         : OK
+
+=== MuJoCo SO-101 ===
+so101.xml OK nq = 6 nu = 6
+scene.xml OK nq = 6 nu = 6
+scene_box.xml OK nq = 13 nu = 6
+
+=== ALL IMPORTS PASSED ===
+```
+
+| Model | nq | nu |
+|---|---:|---:|
+| so101.xml | 6 | 6 |
+| scene.xml | 6 | 6 |
+| scene_box.xml | 13 | 6 |
+
+- nq — 一般化位置座標の次元数
+- nu — アクチュエータ制御入力の次元数
+
+この段階では、学習済みモデルおよびExpertデータセットは
+まだ必要ありません。
 
 ### 11.8 学習済み世界モデルの取得
 
