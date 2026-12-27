@@ -699,7 +699,140 @@ EC2上のディレクトリ構成は以下のとおりです。
 
 ### 11.6 Pythonパッケージのインストール
 
-準備中（Coming Soon）
+本プロジェクトでは、CUDA 12.6対応のPyTorchを使用します。
+
+実験環境の再現性を確保するため、シミュレーション実験に成功した
+Python仮想環境から `uv pip freeze` を使用してパッケージ一覧を取得し、
+`requirements.txt` に記録しています。
+
+#### 11.6.1 PyTorchのインストール
+
+CUDA対応版のPyTorchは専用のパッケージインデックスから取得するため、
+他の依存パッケージより先にインストールします。
+
+```bash
+uv pip install \
+    --index-url https://download.pytorch.org/whl/cu126 \
+    torch==2.8.0+cu126 \
+    torchvision==0.23.0+cu126
+```
+
+#### 11.6.2 依存パッケージのインストール
+
+```bash
+uv pip install -r requirements.txt
+```
+
+初回の再現環境構築では、186パッケージの依存関係が解決されました。
+
+> **Note**
+>
+> CUDA対応版のPyTorchを事前にインストールせずに
+> `requirements.txt` のみを使用した場合、
+> `torch==2.8.0+cu126` が見つからず、
+> 依存関係の解決に失敗する場合があります。
+>
+> 必ず11.6.1から順番に実行してください。
+
+#### 11.6.3 依存関係の確認
+
+```bash
+uv pip check
+```
+
+インストールされたパッケージ一覧を確認します。
+
+```bash
+uv pip list
+```
+
+#### 11.6.4 GPUおよび主要ライブラリの動作確認
+
+```bash
+python - <<'PY'
+import sys
+import torch
+import torchvision
+import mujoco
+import numpy
+import scipy
+import h5py
+import hdf5plugin
+import transformers
+import stable_pretraining
+import stable_worldmodel
+
+from stable_worldmodel.envs.ogbench.cube_env import CubeEnv
+
+print("=" * 60)
+print("Python       :", sys.version)
+print("Executable   :", sys.executable)
+print("PyTorch      :", torch.__version__)
+print("Torchvision  :", torchvision.__version__)
+print("CUDA         :", torch.version.cuda)
+print("GPU          :", torch.cuda.is_available())
+print("MuJoCo       :", mujoco.__version__)
+print("NumPy        :", numpy.__version__)
+print("SciPy        :", scipy.__version__)
+print("Transformers :", transformers.__version__)
+print("CubeEnv      : Import OK")
+
+if torch.cuda.is_available():
+    print("GPU Device   :", torch.cuda.get_device_name(0))
+    print("GPU Test     :", torch.ones(3, device="cuda"))
+
+print("=" * 60)
+PY
+```
+
+Expected output（主要項目）
+
+```text
+Executable   : /opt/uvenv/lewm-so101/bin/python
+PyTorch      : 2.8.0+cu126
+Torchvision  : 0.23.0+cu126
+CUDA         : 12.6
+GPU          : True
+MuJoCo       : 3.17.0
+NumPy        : 2.2.6
+SciPy        : 1.15.3
+Transformers : 4.57.6
+CubeEnv      : Import OK
+GPU Device   : Tesla T4
+GPU Test     : tensor([1., 1., 1.], device='cuda:0')
+```
+
+#### 11.6.5 主要パッケージのバージョン
+
+| Category | Package | Version |
+|---|---|---|
+| Python | Python | 3.10.19 |
+| Deep Learning | torch | 2.8.0+cu126 |
+| Deep Learning | torchvision | 0.23.0+cu126 |
+| World Model | stable-worldmodel | 0.1.1 |
+| World Model | stable-pretraining | 0.1.7 |
+| World Model | transformers | 4.57.6 |
+| World Model | timm | 1.0.32 |
+| World Model | einops | 0.8.2 |
+| Simulation | mujoco | 3.17.0 |
+| Simulation | ogbench | 1.2.2 |
+| Simulation | gymnasium | 1.4.0 |
+| Simulation | dm-control | 1.0.50 |
+| Numerical Computing | numpy | 2.2.6 |
+| Numerical Computing | scipy | 1.15.3 |
+| Dataset | h5py | 3.16.0 |
+| Dataset | hdf5plugin | 7.1.0 |
+| Dataset | pyarrow | 20.0.0 |
+| Visualization | matplotlib | 3.10.9 |
+| Visualization | pillow | 11.3.0 |
+| Rendering | glfw | 2.11.1 |
+| Rendering | PyOpenGL | 4.0.0 |
+
+全パッケージのバージョンについては
+[requirements.txt](requirements.txt) を参照してください。
+
+``` py
+```
 
 ### 11.7 外部ライブラリ・ロボットモデルの準備
 
