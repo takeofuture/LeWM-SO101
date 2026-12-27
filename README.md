@@ -1104,7 +1104,91 @@ PushTなどの他タスク用データセットは不要です。
 
 #### 11.9.5 推論用データの抽出
 
-準備中（Coming Soon）
+ダウンロードしたZstandard圧縮ファイルから、
+推論に必要なHDF5ファイルを抽出します。
+
+##### Zstandardのインストール
+
+```bash
+sudo apt-get update
+sudo apt-get install -y zstd
+```
+
+##### データセットの展開
+
+```bash
+cd /opt/LeWM-SO101
+
+set -o pipefail
+
+time zstd -dc datasets/cube_single_expert.tar.zst | \
+    tar -xOf - --no-anchored cube_single_expert.h5 \
+    > datasets/cube_single_expert.h5.part \
+    && mv datasets/cube_single_expert.h5.part \
+          datasets/cube_single_expert.h5
+```
+
+ストリーム処理によって、中間のtarファイルを生成せず、
+必要なHDF5ファイルを直接抽出します。
+
+##### 展開結果の確認
+
+```bash
+ls -lh datasets/
+```
+
+Expected output
+
+```text
+datasets/
+├── cube_single_expert.tar.zst    43G
+└── cube_single_expert.h5         95G
+```
+
+##### 必要なディスク容量
+
+| File | Size |
+|---|---:|
+| 圧縮データセット | 約43 GiB |
+| 展開後のHDF5 | 約95 GiB |
+| 合計 | 約138 GiB |
+
+上記に加えて、実験結果および動画の保存領域が必要です。
+
+##### HDF5データセットの読み込み確認
+
+```bash
+python - <<'PY'
+import h5py
+import hdf5plugin
+
+path = "datasets/cube_single_expert.h5"
+
+with h5py.File(path, "r") as f:
+    for key in f.keys():
+        obj = f[key]
+        if isinstance(obj, h5py.Dataset):
+            print(f"{key:40s} {str(obj.shape):25s} {obj.dtype}")
+
+    ep = 109
+    offset = int(f["ep_offset"][ep].item())
+    length = int(f["ep_len"][ep].item())
+
+    print()
+    print("Episode :", ep)
+    print("Offset  :", offset)
+    print("Length  :", length)
+    print("Cube XYZ:", f["privileged_block_0_pos"][offset])
+    print("Action  :", f["action"][offset])
+
+print("HDF5 READ OK")
+PY
+```
+
+本実験ではEpisode 109を使用します。
+
+データセットは追加学習には使用せず、初期状態の取得、
+Expert参照軌道の生成および行動データの正規化に使用します。
 
 #### 11.9.6 ダウンロード対象ファイル一覧
 
