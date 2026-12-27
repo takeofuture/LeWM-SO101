@@ -1,0 +1,52 @@
+# ========================================
+# LeWM-SO101
+# ========================================
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+
+# Pretrained models
+/checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Datasets
+/datasets/
+*.h5
+*.hdf5
+*.zst
+*.tar
+*.tar.gz
+*.zip
+
+# Generated results
+/results/
+
+# Logs
+/logs/
+*.log
+
+# Temporary files
+*.tmp
+*.part
+*.bak
+*.swp
+
+# Environment variables
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
