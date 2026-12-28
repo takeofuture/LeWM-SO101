@@ -1,0 +1,20 @@
+{
+  "source": "/opt/LeWM-SO101/examples/step01",
+  "origin": 24,
+  "goal": 49,
+  "frame_count": 50,
+  "fps": 5,
+  "mujoco": "3.17.0",
+  "replay_vs_step01": {
+    "expert": {
+      "max_ee_mm": 0.0,
+      "max_cube_mm": 0.0,
+      "final_lift_mm": 245.02639132337336
+    },
+    "mpc": {
+      "max_ee_mm": 0.0,
+      "max_cube_mm": 0.0,
+      "final_lift_mm": 233.0757833353235
+    }
+  }
+}

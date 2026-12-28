@@ -15,9 +15,9 @@
 > **Draft — 2026/12/27**
 >
 > **進捗**　先行実験ではSO-101がMuJoCo上で50 mmのCubeを39.98 mm持ち上げました。
-> 公開用の新環境ではSTEP01を再実行し、元のロボットで233.08 mmの上昇を確認しました。実機での把持は未評価です。
+> 公開用環境ではSTEP01でUR5eがCubeを233.08 mm持ち上げました。STEP02で保存指令を再生すると、全50フレームで手先とCubeの位置が各保存軌道と一致しました。実機での把持は未評価です。
 
-[再現手順](#reproduction) · [STEP01の結果](examples/step01/summary.json) · [全動作指令](examples/step01/all_actions.csv)
+[再現手順](#reproduction) · [STEP01の結果](examples/step01/summary.json) · [全動作指令](examples/step01/all_actions.csv) · [STEP02の動画を生成](#step02)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ### 1.2 公開済みデータ
 
-[STEP01の保存結果](examples/step01/)には、初期状態、動作指令、軌道、評価値が含まれます。数値の確認だけならデータセットのダウンロードは不要です。比較動画はSTEP02で生成する予定です。
+[STEP01の保存結果](examples/step01/)には、初期状態、動作指令、軌道、評価値が含まれます。数値の確認だけならデータセットのダウンロードは不要です。[STEP02](#step02)では、このデータから比較動画を生成できます。推論の再実行や学習済み重みの取得は不要です。
 
 ---
 
@@ -186,13 +186,13 @@ flowchart TD
 
 ## 6. 実験工程（Experimental Pipeline）
 
-先行環境ではSTEP01〜07を実施しました。下表は公開用に整理した新環境での進捗です。STEP02以降のファイル名は予定です。
+先行環境ではSTEP01〜07を実施しました。下表は公開用に整理した新環境での進捗です。STEP03以降のファイル名は予定です。
 
 | STEP | プログラム | 内容 | 新環境 |
 |---|---|---|---|
 | 共通 | [LeWM_Model.py](scripts/LeWM_Model.py) | モデル構築・重み読み込み | 確認済み |
 | 01 | [01_LeWM_Cube_Inference.py](scripts/01_LeWM_Cube_Inference.py) | Cube初期Y=0で推論 | 再現済み |
-| 02 | `02_LeWM_Cube_Replay.py` | 全50フレームの比較動画 | 再現予定 |
+| 02 | [02_LeWM_Cube_Replay.py](scripts/02_LeWM_Cube_Replay.py) | 全50フレームの比較動画・位置誤差の評価 | 再現済み |
 | 03 | `03_SO101_Retarget.py` | IK変換・縮尺探索 | 再現予定 |
 | 04 | `04_SO101_Trajectory.py` | SO-101全軌道の再現 | 再現予定 |
 | 05 | `05_SO101_Grasp.py` | Cube把持・持ち上げ | 再現予定 |
@@ -510,11 +510,11 @@ Cube保持時には、閉鎖指令角度と実際の関節角度に差が生じ�
 
 ## 9. デモ動画（Demonstrations）
 
-STEP01は数値データを保存します。動作動画は初期姿勢から最終状態までを収録し、途中の計画開始位置を明示する予定です。
+STEP02の比較動画は左に姿勢補正済みのExpert、右にLeWM MPCを表示します。初期姿勢から始まり、右画面の表示がFrame 24で「MPC start」に切り替わります。各画面にはFrame 24を基準とするCubeの高さ変化を表示します。
 
-| STEP | 掲載予定の内容 |
+| STEP | 動画の内容と作成状況 |
 |---|---|
-| 02 | 補正後のExpertとLeWM MPCの比較（Frame 0〜49） |
+| 02 | [比較動画の生成手順](#step02)（生成済み、全50フレーム、5 fps、10秒） |
 | 03・04 | UR5eからSO-101への軌道変換と全区間の比較 |
 | 05 | SO-101の接近・把持・持ち上げ・保持 |
 | 06・07 | 関節角度の推移とグリッパーの開口幅 |
@@ -551,7 +551,8 @@ LeWM-SO101/
 ├── requirements.txt
 ├── scripts/
 │   ├── LeWM_Model.py
-│   └── 01_LeWM_Cube_Inference.py
+│   ├── 01_LeWM_Cube_Inference.py
+│   └── 02_LeWM_Cube_Replay.py
 ├── external/
 │   ├── le-wm/
 │   └── mujoco_menagerie/robotstudio_so101/
@@ -561,7 +562,8 @@ LeWM-SO101/
 │   └── weights.pt
 ├── datasets/
 │   └── cube_single_expert.h5 # ローカルで展開
-├── results/step01/           # 実験IDごとの出力
+├── results/step01/           # 推論結果
+├── results/step02/           # 比較動画・画像・再生評価
 └── logs/                     # 実行ログ
 ```
 
@@ -1207,7 +1209,7 @@ cd /opt/LeWM-SO101
 |---|---|---|
 | 公開済みの結果を確認 | [評価値](examples/step01/summary.json)・[軌道](examples/step01/mpc_trajectory.csv) | リポジトリのみ |
 | 世界モデルの推論を再実行 | 第11章 → STEP01 | 学習済みモデル・Expertデータ・GPU |
-| 保存した指令から再生・変換 | STEP02以降（準備中） | 公開済みのSTEP01結果とシミュレーション環境を使う予定 |
+| 保存した指令から比較動画を生成 | [STEP02](#step02) | 11.1〜11.7の環境と examples/step01/ を使用。11.8・11.9は省略可能 |
 
 ### 12.1 STEP01 — LeWM Cube Inference
 
@@ -1379,9 +1381,85 @@ Frames 50 Actions 49
 Final lift 233.076 mm
 ```
 
-### 12.2 STEP02〜10の再現手順（準備中）
+<a id="step02"></a>
 
-STEP02では保存済みの初期状態と指令を使い、Frame 0〜49の全区間を再生する予定です。STEP03以降の実行手順は第6章の順に、公開用環境で確認してから追記します。
+### 12.2 STEP02 — ExpertとLeWM MPCの比較再生
+
+#### 12.2.1 再生の仕組み
+
+[02_LeWM_Cube_Replay.py](scripts/02_LeWM_Cube_Replay.py) は、同じ初期状態から2本の指令列をMuJoCoのCubeEnvで順に実行します。保存済みの位置は誤差の計算に使います。
+
+| 入力（[examples/step01/](examples/step01/)） | 用途 |
+|---|---|
+| replay_inputs.npz | 初期状態、目標マーカー、環境の乱数シード |
+| summary.json | 分岐フレームと終了フレーム |
+| expert_actions.csv | 左画面のExpert指令 |
+| all_actions.csv | 右画面のExpert前半とMPC後半を含む全指令 |
+| expert_trajectory.csv、mpc_trajectory.csv | 各再生結果と比較する保存軌道 |
+| relative_full.csv | SO-101への変換用に出力先へコピーする相対軌道 |
+
+各系列は49回の指令と初期状態を含む50フレームで構成されます。右側では指令0〜23に補正済みExpertを使い、Frame 24の状態から指令24〜48にMPCを使います。最初のMPC指令の結果はFrame 25に現れます。
+
+#### 12.2.2 サンプルから動画を生成
+
+11.1〜11.7の環境を準備します。モデルと約95 GiBのHDF5をダウンロードする工程は省略できます。動画のエンコードにはFFmpegを使い、PATHにない場合は imageio-ffmpeg を利用します。
+
+```bash
+cd /opt/LeWM-SO101
+source /opt/uvenv/lewm-so101/bin/activate
+mkdir -p logs
+set -o pipefail
+
+time python -u scripts/02_LeWM_Cube_Replay.py \
+    --source examples/step01 \
+    --gl egl \
+    --fps 5 \
+    2>&1 | tee logs/02.log
+```
+
+自分でSTEP01を実行した場合は、`--source` に `results/step01/` 配下の実験IDまたは出力ディレクトリを指定します。`--fps` は動画の再生速度を決めます。シミュレーションの指令列は変わりません。
+
+#### 12.2.3 出力ファイル
+
+サンプルを使った場合の出力先は `results/step02/step01/<timestamp>/` です。実行ごとにディレクトリが作成されます。
+
+| ファイル | 内容 |
+|---|---|
+| comparison_full.mp4 | 左右比較動画（896 × 520、H.264） |
+| initial.png | 初期姿勢（Frame 0） |
+| branch.png | MPC開始時の姿勢（Frame 24） |
+| final.png | 最終姿勢（Frame 49） |
+| mpc_frames.npy | 右画面の元画像50枚。前半のExpert区間を含む |
+| relative_full.csv | STEP01から引き継いだ全区間の相対手先軌道 |
+| summary.json | MuJoCoのバージョン、フレーム数、再生誤差、最終上昇量 |
+
+直前の実行ログから出力先を取得し、評価値を確認できます。ffprobe がある場合は動画のフレーム数と長さも確認します。
+
+```bash
+OUT=$(awk '/^OUTPUT / {print $2}' logs/02.log | tail -1)
+cat "$OUT/summary.json"
+if command -v ffprobe >/dev/null; then
+    ffprobe -v error -select_streams v:0 \
+        -show_entries stream=nb_frames,duration \
+        -of default=noprint_wrappers=1 "$OUT/comparison_full.mp4"
+fi
+```
+
+#### 12.2.4 再現性の評価
+
+Episode 109、Seed 42、EGLでの実行結果です。位置誤差は各フレームの再生位置とSTEP01の対応する保存位置とのユークリッド距離をmmに換算し、全50フレームの最大値を求めました。
+
+| 評価項目 | Expert | LeWM MPC |
+|---|---:|---:|
+| 手先位置の最大再現誤差 | 0.000 mm | 0.000 mm |
+| Cube位置の最大再現誤差 | 0.000 mm | 0.000 mm |
+| Cubeの最終上昇量（Frame 49 − Frame 24） | 245.026 mm | 233.076 mm |
+
+両系列とも、保存指令から各自の位置軌道を再現できました。**0.000 mmは同じ系列を再生したときの誤差です。** ExpertとMPCの最終上昇量には約11.95 mmの差があります。姿勢や画像の完全一致、異なる実行環境での一致は今回の評価に含めていません。
+
+### 12.3 STEP03〜10の再現手順（準備中）
+
+次のSTEP03では、全区間の相対手先軌道をSO-101の作業空間に合わせ、逆運動学で関節角度を求めます。比較表示にはSTEP02の `mpc_frames.npy` を使用する予定です。
 
 ---
 
