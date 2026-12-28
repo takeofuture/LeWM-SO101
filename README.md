@@ -14,10 +14,10 @@
 
 > **Draft — 2026/12/27**
 >
-> 現在、世界モデルによる動作計画からSO-101への軌道変換、
-> 物理シミュレーションによる把持実験まで完了しています。
->
-> 第三者による再現環境の整備および実機への移植を進めています。
+> **進捗**　先行実験ではSO-101がMuJoCo上で50 mmのCubeを39.98 mm持ち上げました。
+> 公開用の新環境ではSTEP01を再実行し、元のロボットで233.08 mmの上昇を確認しました。実機での把持は未評価です。
+
+[再現手順](#reproduction) · [STEP01の結果](examples/step01/summary.json) · [全動作指令](examples/step01/all_actions.csv)
 
 ---
 
@@ -36,7 +36,7 @@
 世界モデルによる動作計画、逆運動学（IK）、物理シミュレーション、
 実機への動作変換を組み合わせ、Sim-to-Realの実現を目指します。
 
-### 1.1 Key Results
+### 1.1 Key Results（先行シミュレーション）
 
 | Experiment | Result |
 |---|---:|
@@ -50,11 +50,9 @@
 > All results above are obtained from simulation.
 > Physical robot validation is planned.
 
-### 1.2 Demo
+### 1.2 公開済みデータ
 
-LeWMとSO-101の動作比較動画および物理把持シミュレーションを掲載予定です。
-
-**Coming Soon**
+[STEP01の保存結果](examples/step01/)には、初期状態、動作指令、軌道、評価値が含まれます。数値の確認だけならデータセットのダウンロードは不要です。比較動画はSTEP02で生成する予定です。
 
 ---
 
@@ -188,29 +186,21 @@ flowchart TD
 
 ## 6. 実験工程（Experimental Pipeline）
 
-| STEP | 内容 | 状態 |
-|---|---|---|
-| 00 | 実験環境構築・再現環境整理 | 🔄 |
-| 02 | 世界モデル構造の確認 | ✅ |
-| 10 | LeWM Cubeモデル取得 | ✅ |
-| 11 | Expertデータセット準備 | ✅ |
-| 20v2 | LeWM推論・正面方向への姿勢補正 | ✅ |
-| 20v2 Full | 元ロボットの全フレーム復元 | ✅ |
-| 21 | SO-101への軌道変換・IK | ✅ |
-| 21 Full | SO-101全フレームの軌道再現 | ✅ |
-| 22 | Cube把持・持ち上げシミュレーション | ✅ |
-| 23 | 相対関節角度抽出・軌道圧縮 | ✅ |
-| 24 | グリッパー角度・開口幅変換 | ✅ |
-| 25 | 実機グリッパーキャリブレーション | ⏳ |
-| 26 | motor_steps.json生成・逐次動作SIM | ⏳ |
-| 27 | Sim-to-Real実験・比較評価 | ⏳ |
+先行環境ではSTEP01〜07を実施しました。下表は公開用に整理した新環境での進捗です。STEP02以降のファイル名は予定です。
 
-- ✅ Completed
-- 🔄 In Progress
-- ⏳ Planned
-
-STEP番号は研究開発時の実験番号を維持しています。
-本リポジトリには、主要な実験結果の再現に必要なコードを収録する予定です。
+| STEP | プログラム | 内容 | 新環境 |
+|---|---|---|---|
+| 共通 | [LeWM_Model.py](scripts/LeWM_Model.py) | モデル構築・重み読み込み | 確認済み |
+| 01 | [01_LeWM_Cube_Inference.py](scripts/01_LeWM_Cube_Inference.py) | Cube初期Y=0で推論 | 再現済み |
+| 02 | `02_LeWM_Cube_Replay.py` | 全50フレームの比較動画 | 再現予定 |
+| 03 | `03_SO101_Retarget.py` | IK変換・縮尺探索 | 再現予定 |
+| 04 | `04_SO101_Trajectory.py` | SO-101全軌道の再現 | 再現予定 |
+| 05 | `05_SO101_Grasp.py` | Cube把持・持ち上げ | 再現予定 |
+| 06 | `06_SO101_Relative.py` | 相対関節角度・軌道圧縮 | 再現予定 |
+| 07 | `07_SO101_Gripper.py` | グリッパー開口幅の算出 | 再現予定 |
+| 08 | `08_SO101_Calibration.py` | 実機グリッパーの較正 | 計画中 |
+| 09 | `09_SO101_MotorSteps.py` | 逐次動作のシミュレーション・JSON生成 | 計画中 |
+| 10 | `10_SO101_Evaluation.py` | 実機との比較 | 計画中 |
 
 ---
 
@@ -239,7 +229,7 @@ SO-101専用の追加学習は実施していません。
 ロボット固有の幾何学的・物理的制約を考慮した
 動作変換を組み合わせています。
 
-### 7.2 STEP20v2 — World Model Planning
+### 7.2 STEP01 — World Model Planning
 
 学習済みLeWMを使用し、Cubeの把持・持ち上げ動作を計画します。
 
@@ -269,7 +259,7 @@ XZ方向のMPC計画を行います。
 また、Cubeの初期位置をY=0に設定し、
 グリッパーの向きを正面方向に補正しています。
 
-### 7.3 STEP20v2 Full — Full Trajectory Reconstruction
+### 7.3 STEP02 — Full Trajectory Reconstruction
 
 世界モデルによる計画開始前のExpert軌道を含め、
 Frame 0からFrame 49までの動作を復元します。
@@ -285,7 +275,7 @@ Frame 0からFrame 49までの動作を復元します。
 
 この結果をSO-101への軌道変換に使用します。
 
-### 7.4 STEP21 — Cross-Embodiment Transfer
+### 7.4 STEP03・STEP04 — Cross-Embodiment Transfer
 
 世界モデルによる計画を含む手先軌道を抽出し、
 SO-101の作業空間に合わせて変換します。
@@ -311,9 +301,9 @@ SO-101の作業空間に合わせて変換します。
 
 上記はFrame 24～49の軌道に対する縮尺探索の結果です。
 
-選択した縮尺を使用し、STEP21 Fullで全フレームを再現します。
+選択した縮尺を使用し、STEP04で全フレームを再現します。
 
-### 7.5 STEP22 — Physics-Based Grasping
+### 7.5 STEP05 — Physics-Based Grasping
 
 MuJoCo上にCubeを配置し、
 SO-101による物理的な把持と持ち上げを検証します。
@@ -340,10 +330,10 @@ SO-101による物理的な把持と持ち上げを検証します。
 | LIFT | Cubeの持ち上げ |
 | HOLD | 持ち上げた状態で保持 |
 
-接近・持ち上げ軌道にはSTEP21の変換結果を利用し、
+接近・持ち上げ軌道にはSTEP04の全軌道を利用し、
 グリッパーの開閉および保持動作は個別に設計しています。
 
-### 7.6 STEP23 — Joint Angle Extraction and Compression
+### 7.6 STEP06 — Joint Angle Extraction and Compression
 
 物理シミュレーションから各関節の角度を抽出し、
 実機への転移に向けて相対角度への変換と軌道圧縮を行います。
@@ -367,7 +357,7 @@ SO-101による物理的な把持と持ち上げを検証します。
 - 各関節の累積移動角度
 - 軌道圧縮後のキーフレーム
 
-### 7.7 STEP24 — Gripper Mapping
+### 7.7 STEP07 — Gripper Mapping
 
 MuJoCo上のグリッパー関節角度と、
 グリッパーの開口幅との対応関係を算出します。
@@ -380,15 +370,15 @@ MuJoCo上のグリッパー関節角度と、
 - Tip Gap — グリッパー先端の衝突形状間の距離
 - Pad Minimum — 指定した把持面の衝突形状間の最短距離
 
-### 7.8 STEP25 — Physical Gripper Calibration（Planned）
+### 7.8 STEP08 — Physical Gripper Calibration（Planned）
 
 実機SO-101のグリッパー開閉状態を測定し、
 LeRobotのグリッパーポイントと開口幅の対応関係を取得します。
 
-STEP24の結果と組み合わせて、
+STEP07の結果と組み合わせて、
 シミュレーションと実機の単位変換を行います。
 
-### 7.9 STEP26 — Sequential Motion Generation（Planned）
+### 7.9 STEP09 — Sequential Motion Generation（Planned）
 
 シミュレーションで得られた関節軌道を、
 実機側の動作形式に変換します。
@@ -400,7 +390,7 @@ STEP24の結果と組み合わせて、
 - motor_steps.jsonの生成
 - 逐次動作による再シミュレーション
 
-### 7.10 STEP27 — Sim-to-Real Evaluation（Planned）
+### 7.10 STEP10 — Sim-to-Real Evaluation（Planned）
 
 生成された動作指令を実機SO-101に適用し、
 シミュレーション結果との比較評価を行います。
@@ -416,7 +406,9 @@ STEP24の結果と組み合わせて、
 
 ---
 
-## 8. 実験結果（Experimental Results）
+## 8. 先行実験の結果（Original Experiments）
+
+本章は先行環境での結果です。公開用環境の結果は[第12章](#reproduction)にまとめています。
 
 ### 8.1 LeWMによるCube持ち上げ
 
@@ -444,7 +436,7 @@ Expertの最終状態を基準として算出しています。
 | 最大軌道追従誤差 | 0.275 mm |
 | 最大関節角度変化／元フレーム | 3.007° |
 
-上記はSTEP21 Fullの全フレームを対象とした評価結果です。
+上記はSTEP04の全フレームを対象とした評価結果です。
 
 軌道追従誤差は、縮尺変換後のSO-101目標軌道に対する
 シミュレーション上の追従誤差です。
@@ -462,7 +454,7 @@ Expertの最終状態を基準として算出しています。
 
 ### 8.4 SO-101の初期関節角度と累積移動角度
 
-STEP22の物理シミュレーション結果を示します。
+STEP05の物理シミュレーション結果を示します。
 
 | Motor ID | Initial Angle | Net Change | Total Travel |
 |---|---:|---:|---:|
@@ -478,7 +470,7 @@ STEP22の物理シミュレーション結果を示します。
 - Total Travel — 全動作区間における絶対角度変化の累積値
 
 ID6はMuJoCo上の関節角度です。
-LeRobotのグリッパーポイントへの換算はSTEP25以降で行います。
+LeRobotのグリッパーポイントへの換算はSTEP08以降で行います。
 
 ### 8.5 軌道圧縮
 
@@ -518,19 +510,15 @@ Cube保持時には、閉鎖指令角度と実際の関節角度に差が生じ�
 
 ## 9. デモ動画（Demonstrations）
 
-実験動画、比較画像および関節角度のグラフを順次掲載予定です。
+STEP01は数値データを保存します。動作動画は初期姿勢から最終状態までを収録し、途中の計画開始位置を明示する予定です。
 
-| STEP | Video | Status |
-|---|---|---|
-| 20v2 | LeWM Cube Manipulation | 掲載準備中 |
-| 20v2 Full | Full Trajectory Replay | 掲載準備中 |
-| 21 | UR5e vs SO-101 | 掲載準備中 |
-| 21 Full | Full Trajectory Retargeting | 掲載準備中 |
-| 22 | SO-101 Cube Grasp and Lift | 掲載準備中 |
-| 23 | Joint Angle Visualization | 掲載準備中 |
-| 24 | Gripper Mapping | 掲載準備中 |
-| 26 | Sequential Motion Simulation | 実験予定 |
-| 27 | Simulation vs Real Robot | 実験予定 |
+| STEP | 掲載予定の内容 |
+|---|---|
+| 02 | 補正後のExpertとLeWM MPCの比較（Frame 0〜49） |
+| 03・04 | UR5eからSO-101への軌道変換と全区間の比較 |
+| 05 | SO-101の接近・把持・持ち上げ・保持 |
+| 06・07 | 関節角度の推移とグリッパーの開口幅 |
+| 09・10 | 逐次動作の再生と実機比較（実験予定） |
 
 ---
 
@@ -553,54 +541,32 @@ Cube保持時には、閉鎖指令角度と実際の関節角度に差が生じ�
 
 ### 10.2 Repository Structure
 
-本リポジトリのディレクトリ構成（予定）を示します。
+GitHubに収録したファイルと、実行時に作成するディレクトリを示します。
 
 ```text
 LeWM-SO101/
 ├── README.md
-├── LICENSE
+├── LICENSE.md
 ├── .gitignore
 ├── requirements.txt
-├── setup.sh
-├── reproduce.py
-│
 ├── scripts/
-│   ├── 02_LeWM_Model_Inspection.py
-│   ├── 10_LeWM_Cube.py
-│   ├── 11_LeWM_Cube_Expert.py
-│   ├── 20v2_LeWM_Cube_Front_Y0.py
-│   ├── 20v2_LeWM_Full.py
-│   ├── 21_SO101_Retarget.py
-│   ├── 21_SO101_Full_v2.py
-│   ├── 22_SO101_Cube_Grasp.py
-│   ├── 23_SO101_Relative.py
-│   └── 24_SO101_GripperMapping.py
-│
+│   ├── LeWM_Model.py
+│   └── 01_LeWM_Cube_Inference.py
 ├── external/
 │   ├── le-wm/
-│   └── mujoco_menagerie/
-│       └── robotstudio_so101/
-│
-├── checkpoints/
-│   └── hf_cube/
-│
+│   └── mujoco_menagerie/robotstudio_so101/
+├── examples/step01/           # 公開済みの再現結果
+├── checkpoints/hf_cube/      # ローカルに取得
+│   ├── config.json
+│   └── weights.pt
 ├── datasets/
-│
-├── results/
-│   ├── step10/
-│   ├── step11/
-│   ├── step20v2/
-│   ├── step20v2_full/
-│   ├── step21/
-│   ├── step21_full/
-│   ├── step22/
-│   ├── step23/
-│   └── step24/
-│
-├── examples/
-├── logs/
-└── docs/
+│   └── cube_single_expert.h5 # ローカルで展開
+├── results/step01/           # 実験IDごとの出力
+└── logs/                     # 実行ログ
 ```
+
+`scripts/`、`external/`、`examples/` をGitで管理しています。
+`checkpoints/`、`datasets/`、`results/`、`logs/` はローカル専用です。
 
 ### 10.3 External Dependencies
 
@@ -626,6 +592,16 @@ LeWM-SO101/
 `/opt` および `/usr/local/bin` への書き込み権限がある環境を想定しています。
 
 ### 11.1 uvのインストール
+
+Ubuntuの基本ツールが未導入の場合は、先に以下を実行します。GPU推論にはNVIDIAドライバとEGLが利用できる環境が必要です。
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git curl zstd libegl1
+nvidia-smi
+```
+
+uvをインストールします。
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | \
@@ -830,9 +806,6 @@ GPU Test     : tensor([1., 1., 1.], device='cuda:0')
 
 全パッケージのバージョンについては
 [requirements.txt](requirements.txt) を参照してください。
-
-``` py
-```
 
 ### 11.7 外部ライブラリ・ロボットモデルの準備
 
@@ -1205,6 +1178,14 @@ Expert参照軌道の生成および行動データの正規化に使用しま�
 >
 > 本リポジトリをクローンした後、上記のダウンロード手順を実行してください。
 
+#### 11.9.7 所要時間と展開後の整理
+
+今回のEC2環境では圧縮ファイルの取得に5分35秒、HDF5の展開に18分05秒かかりました。読み込みを確認した後は、必要に応じて圧縮ファイルを削除すると約43 GiBを回収できます。推論に使う `.h5` は残してください。
+
+```bash
+rm -i datasets/cube_single_expert.tar.zst
+```
+
 ### 11.10 環境の再起動時
 
 EC2の再起動後やSSHで再接続した場合は、
@@ -1218,39 +1199,189 @@ cd /opt/LeWM-SO101
 
 ---
 
+<a id="reproduction"></a>
+
 ## 12. 実験の再現（Reproduction）
 
-第三者による実験の再現を目的として、
-各STEPの実行コマンド、入力データ、出力ファイルおよび
-期待される実験結果を順次掲載します。
+| 目的 | 開始位置 | 必要な入力 |
+|---|---|---|
+| 公開済みの結果を確認 | [評価値](examples/step01/summary.json)・[軌道](examples/step01/mpc_trajectory.csv) | リポジトリのみ |
+| 世界モデルの推論を再実行 | 第11章 → STEP01 | 学習済みモデル・Expertデータ・GPU |
+| 保存した指令から再生・変換 | STEP02以降（準備中） | 公開済みのSTEP01結果とシミュレーション環境を使う予定 |
 
-### 12.1 STEP20v2 — LeWM Cube Inference
+### 12.1 STEP01 — LeWM Cube Inference
 
-準備中（Coming Soon）
+#### 12.1.1 目的
 
-### 12.2 STEP20v2 Full — Full Trajectory Replay
+Episode 109でCubeの初期Y座標を0に設定し、正面に向けたグリッパーで持ち上げる実験を再現します。STEP01では画像を推論に使用し、再生用データを保存します。動画はSTEP02で作成します。
 
-準備中（Coming Soon）
+#### 12.1.2 ソースコード
 
-### 12.3 STEP21 — SO-101 Retargeting
+- [LeWM_Model.py](scripts/LeWM_Model.py) がモデルを構築し、学習済み重みを読み込みます。単独実行は不要です。
+- [01_LeWM_Cube_Inference.py](scripts/01_LeWM_Cube_Inference.py) が姿勢補正、推論、評価、結果保存を行います。
 
-準備中（Coming Soon）
+#### 12.1.3 再現条件
 
-### 12.4 STEP21 Full — Full Trajectory Simulation
+| 項目 | 設定 |
+|---|---|
+| Episode / Seed | 109 / 42 |
+| Device / Rendering | CUDA / EGL |
+| Cube初期中心 XYZ | (521.983, 0.000, 20.000) mm |
+| 観測履歴 | 3フレーム |
+| CEM | 512候補、12反復、バッチ128 |
+| 計画開始 / 最終フレーム | 24 / 49 |
+| 状態数 / 動作指令数 | 50 / 49 |
+| MPC計画ホライズン | 5ブロックから1ブロックまで短縮 |
 
-準備中（Coming Soon）
+#### 12.1.4 動作指令
 
-### 12.5 STEP22 — Cube Grasp and Lift
+Frame 0〜23の指令は、手首方向を補正したExpert動作です。Frame 24から5ステップごとにExpert画像を中間目標として再計画します。
 
-準備中（Coming Soon）
+| 成分 | MPC区間の扱い |
+|---|---|
+| dx、dz | CEMで探索 |
+| dy、dyaw | 0に固定 |
+| gripper | 1.0（閉じる）に固定 |
 
-### 12.6 STEP23 — Relative Joint Angles
+Y=0はCubeの初期位置です。横方向の指令を0にしても、接触などによって実際のY座標は変化し得ます。
 
-準備中（Coming Soon）
+#### 12.1.5 推論の流れ
 
-### 12.7 STEP24 — Gripper Mapping
+```mermaid
+flowchart TD
+    A["Episode 109"] --> B["Cube初期Yと手首方向を補正"]
+    B --> C["Expert動作でFrame 24に到達"]
+    B --> D["補正後のExpertから中間目標画像を生成"]
+    C --> E["現在の観測履歴"]
+    E --> F["LeWMで候補の潜在状態を予測"]
+    D --> G["目標との差を評価しCEMで探索"]
+    F --> G
+    G --> H["先頭5ステップをMuJoCoで実行"]
+    H -->|再観測| E
+    H -->|Frame 49| I["軌道・指令・評価値を保存"]
+```
 
-準備中（Coming Soon）
+#### 12.1.6 実行コマンド
+
+```bash
+source /opt/uvenv/lewm-so101/bin/activate
+cd /opt/LeWM-SO101
+mkdir -p logs results
+set -o pipefail
+
+time python -u scripts/01_LeWM_Cube_Inference.py \
+    --episode 109 \
+    --origin 24 \
+    --device cuda \
+    --gl egl \
+    --samples 512 \
+    --iterations 12 \
+    --batch 128 \
+    --seed 42 \
+    2>&1 | tee logs/01.log
+```
+
+正常終了すると、最終行に `STEP01 Y0 COMPLETE` と出力先が表示されます。
+
+#### 12.1.7 入力ファイル
+
+第11章で準備した以下のファイルを使用します。
+
+```text
+external/le-wm/jepa.py
+external/le-wm/module.py
+checkpoints/hf_cube/config.json
+checkpoints/hf_cube/weights.pt
+datasets/cube_single_expert.h5
+```
+
+#### 12.1.8 出力ファイル
+
+保存先は `results/step01/ep00109_24_49_seed42_<timestamp>/` です。以下のリンクから今回の実行結果を確認できます。
+
+| ファイル | 内容 |
+|---|---|
+| [summary.json](examples/step01/summary.json) | 設定・各計画時点の評価値・最終結果 |
+| [all_actions.csv](examples/step01/all_actions.csv) | 初期接近を含む49件の動作指令 |
+| [expert_actions.csv](examples/step01/expert_actions.csv) | 補正後のExpert指令 |
+| [mpc_actions.csv](examples/step01/mpc_actions.csv) | Frame 24〜48のMPC指令 |
+| [expert_trajectory.csv](examples/step01/expert_trajectory.csv) | 補正後のExpert軌道 |
+| [mpc_trajectory.csv](examples/step01/mpc_trajectory.csv) | 初期動作を含む全50状態 |
+| [relative_ee_mm.csv](examples/step01/relative_ee_mm.csv) | Frame 24以降の相対手先軌道 |
+| [relative_full.csv](examples/step01/relative_full.csv) | Frame 24を基準にした全区間の相対手先軌道 |
+| [alignment.csv](examples/step01/alignment.csv) | グリッパーとCubeの向き |
+| [diagnostics.csv](examples/step01/diagnostics.csv) | 手先とCubeの相対位置、開口状態、上昇量 |
+| [replay_inputs.npz](examples/step01/replay_inputs.npz) | 初期状態・目標マーカー・環境シード・正規化統計量 |
+
+#### 12.1.9 再現実験の結果
+
+実験ID `ep00109_24_49_seed42_1798413415211490165`
+
+Frame 24のCube高さを基準にした最終上昇量は **233.076 mm** でした。補正後のExpertの最終上昇量245.026 mmに対して約95.12%です。この比率は高さの比較であり、複数試行の成功率は未評価です。
+
+| 評価項目 | 結果 |
+|---|---:|
+| Expert最大上昇量 | 253.835 mm |
+| Expert最終上昇量 | 245.026 mm |
+| LeWM MPC最大上昇量 | 234.481 mm |
+| LeWM MPC最終上昇量 | 233.076 mm |
+| Expertに対するCube最終位置誤差 | 15.822 mm |
+| Expertに対する手先最終位置誤差 | 16.761 mm |
+| 計画開始時のグリッパー方向偏差 | −1.703° |
+| MPC区間の最大方向偏差 | 2.171° |
+| 最終画像の潜在表現の平均二乗誤差 | 0.049821 |
+
+#### 12.1.10 MPCの計画結果
+
+| 計画開始Frame | 評価Frame | 残りブロック | 予測した中間目標の平均MSE | 手先誤差 (mm) | 計画時間 (s) |
+|---:|---:|---:|---:|---:|---:|
+| 24 | 29 | 5 | 0.023900 | 1.857 | 1.877 |
+| 29 | 34 | 4 | 0.014547 | 1.984 | 1.334 |
+| 34 | 39 | 3 | 0.012204 | 5.345 | 1.005 |
+| 39 | 44 | 2 | 0.014911 | 14.486 | 0.667 |
+| 44 | 49 | 1 | 0.018230 | 16.761 | 0.334 |
+
+手先誤差は各ブロック実行後のExpertとの距離です。5回の計画時間の合計は約5.22秒でした。モデル読み込みやファイル出力などは含みません。
+
+#### 12.1.11 先行実験との比較
+
+同じEpisode、Seed、MPC設定で、別のPython仮想環境を構築して再実行しました。差は丸める前の数値から計算しています。
+
+| 評価項目 | 先行実験 | 再現実験 | 絶対差 |
+|---|---:|---:|---:|
+| Expert最終上昇量 (mm) | 245.026 | 245.026 | 0.000 |
+| LeWM最終上昇量 (mm) | 233.112 | 233.076 | 0.036 |
+| LeWM最大上昇量 (mm) | 234.448 | 234.481 | 0.034 |
+| Cube最終位置誤差 (mm) | 15.628 | 15.822 | 0.194 |
+| 手先最終位置誤差 (mm) | 16.720 | 16.761 | 0.041 |
+| 最大方向偏差 (°) | 2.168 | 2.171 | 0.002 |
+| 最終潜在表現MSE | 0.050010 | 0.049821 | 0.000188 |
+
+最終上昇量の相対差は約0.0155%でした。今回の比較は同一条件の2回の実行に限られます。異なるGPUや初期条件での再現性は未確認です。
+
+#### 12.1.12 公開済みサンプルの確認
+
+[examples/step01/](examples/step01/) に11ファイル（EC2上のディスク使用量約92 KiB）を収録しています。次のコマンドはPython標準ライブラリだけで実行できます。
+
+```bash
+cd /opt/LeWM-SO101
+python - <<'PY'
+import json
+from pathlib import Path
+data = json.loads(Path("examples/step01/summary.json").read_text())
+print("Frames", data["frame_count"], "Actions", data["action_count"])
+print("Final lift", round(data["final_rise_mm"], 3), "mm")
+PY
+```
+
+```text
+Frames 50 Actions 49
+Final lift 233.076 mm
+```
+
+### 12.2 STEP02〜10の再現手順（準備中）
+
+STEP02では保存済みの初期状態と指令を使い、Frame 0〜49の全区間を再生する予定です。STEP03以降の実行手順は第6章の順に、公開用環境で確認してから追記します。
 
 ---
 
@@ -1352,7 +1483,7 @@ are released under the MIT License.
 Third-party software, pretrained models, datasets and robot assets
 remain subject to their respective licenses and terms of use.
 
-See [LICENSE](LICENSE) for details.
+See [LICENSE.md](LICENSE.md) for details.
 
 ---
 
