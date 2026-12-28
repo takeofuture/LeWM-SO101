@@ -260,6 +260,8 @@ XZ方向のMPC計画を行います。
 
 ### 7.3 STEP02 — Full Trajectory Reconstruction
 
+**YouTube｜ExpertとLeWM MPCの比較**　<https://youtu.be/IpWpDi4lKIA>
+
 世界モデルによる計画開始前のExpert軌道を含め、
 Frame 0からFrame 49までの動作を復元します。
 
@@ -302,6 +304,8 @@ SO-101の作業空間に合わせて変換します。
 
 ### 7.5 STEP04 — Physics-Based Grasping
 
+**YouTube｜SO-101によるCubeの把持と持ち上げ**　<https://youtu.be/v0cVruJvnd0>
+
 MuJoCo上にCubeを配置し、
 SO-101による物理的な把持と持ち上げを検証します。
 
@@ -332,6 +336,8 @@ SO-101による物理的な把持と持ち上げを検証します。
 
 ### 7.6 STEP05 — Joint Angle Extraction and Compression
 
+**YouTube｜6軸の相対角度とキーフレーム**　<https://youtu.be/BwfXN69oOCA>
+
 物理シミュレーションから各関節の角度を抽出し、
 実機への転移に向けて相対角度への変換と軌道圧縮を行います。
 
@@ -355,6 +361,8 @@ SO-101による物理的な把持と持ち上げを検証します。
 - 軌道圧縮後のキーフレーム
 
 ### 7.7 STEP06 — Gripper Mapping
+
+**YouTube｜グリッパーの開口幅**　<https://youtu.be/q73qahuCVXM>
 
 MuJoCo上のグリッパー関節角度と、
 グリッパーの開口幅との対応関係を算出します。
@@ -507,15 +515,14 @@ Cube保持時には、閉鎖指令角度と実際の関節角度に差が生じ�
 
 <a id="videos"></a>
 
-## 9. デモ動画（Demonstrations）
+## 9. デモ動画（YouTube）
 
 | STEP | 動画 | 見どころ |
 |---|---|---|
-| 02 | [YouTubeでSTEP02を見る](https://youtu.be/IpWpDi4lKIA) | 初期姿勢からExpertとMPCを比較。Frame 24から計画が分岐 |
-| 03 | [比較動画（MP4）](examples/step03/comparison_full.mp4) | UR5eとSO-101の下降・上昇。グリッパーの目標角度は固定 |
-| 04 | [YouTubeでSTEP04を見る](https://youtu.be/v0cVruJvnd0) | 指が閉じてからCubeが床を離れ、空中で保持されるまで |
-| 05 | [YouTubeでSTEP05を見る](https://youtu.be/BwfXN69oOCA) | 6軸の目標角度、シミュレーション角度、圧縮後のキーフレーム |
-| 06 | [YouTubeでSTEP06を見る](https://youtu.be/q73qahuCVXM) | グリッパー先端間とパッド間の距離の違い |
+| 02 | <https://youtu.be/IpWpDi4lKIA> | 初期姿勢からExpertとMPCを比較。Frame 24から計画が分岐 |
+| 04 | <https://youtu.be/v0cVruJvnd0> | 指が閉じてからCubeが床を離れ、空中で保持されるまで |
+| 05 | <https://youtu.be/BwfXN69oOCA> | 6軸の目標角度、シミュレーション角度、圧縮後のキーフレーム |
+| 06 | <https://youtu.be/q73qahuCVXM> | グリッパー先端間とパッド間の距離の違い |
 
 ---
 
@@ -1390,7 +1397,7 @@ Final lift 233.076 mm
 
 ### 12.2 STEP02 — ExpertとLeWM MPCの比較再生
 
-[YouTubeでSTEP02を見る](https://youtu.be/IpWpDi4lKIA)
+**YouTube**　<https://youtu.be/IpWpDi4lKIA>
 
 #### 12.2.1 再生の仕組み
 
@@ -1468,7 +1475,7 @@ Episode 109、Seed 42、EGLでの実行結果です。位置誤差は各フレ�
 
 ### 12.3 STEP03 — SO-101への軌道転移
 
-[比較動画](examples/step03/comparison_full.mp4) · [初期姿勢](examples/step03/initial_pose.png) · [評価結果](examples/step03/summary.json)
+[初期姿勢](examples/step03/initial_pose.png) · [評価結果](examples/step03/summary.json)
 
 STEP02の `relative_full.csv` からFrame 24を基準にしたXZ変位を取り出し、ID2〜4の逆運動学を解きます。ID1・5・6の目標は固定します。左側のUR5e画像には `mpc_frames.npy` を使います。
 
@@ -1496,7 +1503,7 @@ python -u scripts/03_SO101_Retarget.py --source examples/step02 --gl egl --secon
 
 ### 12.4 STEP04 — Cubeの把持と持ち上げ
 
-[YouTubeでSTEP04を見る](https://youtu.be/v0cVruJvnd0) · [把持の拡大動画](examples/step04/grasp_zoom.mp4) · [評価結果](examples/step04/summary.json)
+**YouTube**　<https://youtu.be/v0cVruJvnd0> · [評価結果](examples/step04/summary.json)
 
 STEP03の `ik.csv` と `summary.json` を読み、Cubeに合わせて把持位置と初期姿勢を再計算します。接近・上昇には転移したXZ軌道を使い、開閉と保持のタイミングはスクリプトで指定します。
 
@@ -1516,13 +1523,13 @@ Cubeの中心は (210, 0, 25) mm、質量は仮定値50 gです。ID6の開き�
 | 動作時間 | 12.8秒 |
 | 把持判定 | `held: true` |
 
-保持中の最低上昇量が目標上昇量の70%以上（今回32.40 mm以上）、両指接触率が90%以上、支持面への接触がゼロのときに成功と判定します。`grasp_full.mp4` で全体を、`grasp_zoom.mp4` で指先を確認できます。
+保持中の最低上昇量が目標上昇量の70%以上（今回32.40 mm以上）、両指接触率が90%以上、支持面への接触がゼロのときに成功と判定します。
 
 <a id="step05"></a>
 
 ### 12.5 STEP05 — 相対関節角度と軌道圧縮
 
-[YouTubeでSTEP05を見る](https://youtu.be/BwfXN69oOCA) · [角度グラフ](examples/step05/relative_angles.png) · [キーフレーム](examples/step05/keyframes.csv)
+**YouTube**　<https://youtu.be/BwfXN69oOCA> · [角度グラフ](examples/step05/relative_angles.png) · [キーフレーム](examples/step05/keyframes.csv)
 
 ```bash
 python -u scripts/05_SO101_Relative.py --source examples/step04 --tol 0.25 2>&1 | tee logs/05.log
@@ -1544,7 +1551,7 @@ STEP04の `joint_angles.csv`、`initial_angles.csv`、`ik.csv`、`summary.json` 
 
 ### 12.6 STEP06 — ID6の角度と開口幅
 
-[YouTubeでSTEP06を見る](https://youtu.be/q73qahuCVXM) · [角度対応表](examples/step06/mapping.csv) · [測定位置](examples/step06/angles.png)
+**YouTube**　<https://youtu.be/q73qahuCVXM> · [角度対応表](examples/step06/mapping.csv) · [測定位置](examples/step06/angles.png)
 
 ```bash
 python -u scripts/06_SO101_GripperMapping.py --source examples/step05 2>&1 | tee logs/06.log
