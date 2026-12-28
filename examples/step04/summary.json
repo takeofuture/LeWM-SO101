@@ -1,0 +1,58 @@
+{
+  "hold_min_mm": 39.97825185170505,
+  "hold_both_fraction": 1.0,
+  "hold_support_fraction": 0.0,
+  "peak_mm": 40.9604480306984,
+  "final_mm": 39.97825185170505,
+  "preclose_shift_mm": 0.1077554185821974,
+  "non_cube_contact_steps": 0,
+  "held": true,
+  "source_scale": 0.2,
+  "branch_frame": 24,
+  "open_rad": 1.15,
+  "cube_center_mm": [
+    210.0,
+    0.0,
+    25.0
+  ],
+  "edge_mm": 50.0,
+  "assumed_mass_g": 50.0,
+  "platform_mm": 0.0,
+  "source": "/opt/LeWM-SO101/examples/step03",
+  "version": "3.17.0",
+  "target_origin_mm": [
+    210.00144398735574,
+    -7.933518216616355,
+    20.000000001926978
+  ],
+  "max_ik_xyz_mm": 2.3422048565531766,
+  "max_orientation_deg": 0.0013314484923089914,
+  "close_rad": 0.35,
+  "initial_deg": [
+    6.603008571092918,
+    -14.72180966183877,
+    18.16546570103484,
+    90.92836327359797,
+    97.36179204713255,
+    41.69201880782802
+  ],
+  "net_deg": [
+    -1.555143098741496e-07,
+    0.021391189460405968,
+    2.012864073095212,
+    -1.990769622897858,
+    -5.276600569459333e-05,
+    -14.635423260812942
+  ],
+  "travel_deg": [
+    1.2201394279488733,
+    32.28243940731345,
+    18.733770164502882,
+    40.927177673687936,
+    0.0716547216654817,
+    63.69892837669423
+  ],
+  "threshold_mm": 32.399732764,
+  "duration_s": 12.800000000000601,
+  "note": "SIM only. ID6 degrees are not LeRobot points. Approach, lift XZ from STEP03; grip and hold scripted."
+}

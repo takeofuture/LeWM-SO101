@@ -1,0 +1,35 @@
+{
+  "samples": 2561,
+  "ik_frames": 50,
+  "keyframes": 50,
+  "reduction_pct": 98.04763764154627,
+  "tolerance_deg": 0.25,
+  "max_reconstruction_deg": 0.2229241275302536,
+  "per_joint_error_deg": [
+    0.0,
+    0.2229241275302536,
+    0.20050968684602566,
+    0.18921644449616792,
+    0.0,
+    0.21820325507245997
+  ],
+  "ctrl_travel_deg": [
+    0.0,
+    32.004052563703034,
+    18.585594525785353,
+    40.76306083415689,
+    0.0,
+    70.03475124268252
+  ],
+  "sim_travel_deg": [
+    1.2201394279488733,
+    32.28243940731345,
+    18.733770164502882,
+    40.927177673687936,
+    0.0716547216654817,
+    63.69892837669423
+  ],
+  "source_held": true,
+  "source_final_mm": 39.97825185170505,
+  "note": "Simultaneous targets. Error is measured on interpolated controls only. ID6 is a hinge angle in degrees. Physical calibration pending."
+}

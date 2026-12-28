@@ -12,12 +12,12 @@
 ![Robot](https://img.shields.io/badge/Robot-SO--101-red)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
-> **Draft — 2026/12/27**
+> **Draft — 2026/12/28**
 >
-> **進捗**　先行実験ではSO-101がMuJoCo上で50 mmのCubeを39.98 mm持ち上げました。
+> **STEP01〜06をEC2で再現しました。** SO-101はMuJoCo上で一辺50 mmのCubeを持ち上げ、保持終了時の上昇量は39.98 mmでした。
 > 公開用環境ではSTEP01でUR5eがCubeを233.08 mm持ち上げました。STEP02で保存指令を再生すると、全50フレームで手先とCubeの位置が各保存軌道と一致しました。実機での把持は未評価です。
 
-[再現手順](#reproduction) · [STEP01の結果](examples/step01/summary.json) · [全動作指令](examples/step01/all_actions.csv) · [STEP02の動画を生成](#step02)
+[再現手順](#reproduction) · [STEP01の結果](examples/step01/summary.json) · [全動作指令](examples/step01/all_actions.csv) · [STEP02の動画を生成](#step02) · [デモ動画4本](#videos) · [STEP03〜06の実行](#step03)
 
 ---
 
@@ -186,21 +186,20 @@ flowchart TD
 
 ## 6. 実験工程（Experimental Pipeline）
 
-先行環境ではSTEP01〜07を実施しました。下表は公開用に整理した新環境での進捗です。STEP03以降のファイル名は予定です。
+全9工程のうちSTEP01〜06を公開用環境で実行しました。縮尺探索と全フレームの再現はSTEP03に統合しています。
 
 | STEP | プログラム | 内容 | 新環境 |
 |---|---|---|---|
 | 共通 | [LeWM_Model.py](scripts/LeWM_Model.py) | モデル構築・重み読み込み | 確認済み |
 | 01 | [01_LeWM_Cube_Inference.py](scripts/01_LeWM_Cube_Inference.py) | Cube初期Y=0で推論 | 再現済み |
 | 02 | [02_LeWM_Cube_Replay.py](scripts/02_LeWM_Cube_Replay.py) | 全50フレームの比較動画・位置誤差の評価 | 再現済み |
-| 03 | `03_SO101_Retarget.py` | IK変換・縮尺探索 | 再現予定 |
-| 04 | `04_SO101_Trajectory.py` | SO-101全軌道の再現 | 再現予定 |
-| 05 | `05_SO101_Grasp.py` | Cube把持・持ち上げ | 再現予定 |
-| 06 | `06_SO101_Relative.py` | 相対関節角度・軌道圧縮 | 再現予定 |
-| 07 | `07_SO101_Gripper.py` | グリッパー開口幅の算出 | 再現予定 |
-| 08 | `08_SO101_Calibration.py` | 実機グリッパーの較正 | 計画中 |
-| 09 | `09_SO101_MotorSteps.py` | 逐次動作のシミュレーション・JSON生成 | 計画中 |
-| 10 | `10_SO101_Evaluation.py` | 実機との比較 | 計画中 |
+| [03](#step03) | [03_SO101_Retarget.py](scripts/03_SO101_Retarget.py) | IK変換・縮尺探索・全軌道再現 | 再現済み |
+| [04](#step04) | [04_SO101_Grasp.py](scripts/04_SO101_Grasp.py) | Cube把持・持ち上げ | 再現済み |
+| [05](#step05) | [05_SO101_Relative.py](scripts/05_SO101_Relative.py) | 相対関節角度の抽出・圧縮 | 再現済み |
+| [06](#step06) | [06_SO101_GripperMapping.py](scripts/06_SO101_GripperMapping.py) | グリッパー開口幅の算出 | 再現済み |
+| 07 | 実機計測 | ID6ポイントと先端開口幅の対応付け | 計画中 |
+| 08 | 逐次動作の検証 | motor_steps.json生成・逐次シミュレーション | 計画中 |
+| 09 | 実機評価 | 実機とシミュレーションの比較 | 計画中 |
 
 ---
 
@@ -275,7 +274,7 @@ Frame 0からFrame 49までの動作を復元します。
 
 この結果をSO-101への軌道変換に使用します。
 
-### 7.4 STEP03・STEP04 — Cross-Embodiment Transfer
+### 7.4 STEP03 — Cross-Embodiment Transfer
 
 世界モデルによる計画を含む手先軌道を抽出し、
 SO-101の作業空間に合わせて変換します。
@@ -291,19 +290,17 @@ SO-101の作業空間に合わせて変換します。
 
 | Scale | Max IK Error | Orientation Deviation | Selected |
 |---:|---:|---:|:---:|
-| 1.00 | 1.984 mm | 90.21° | |
-| 0.80 | 2.447 mm | 77.79° | |
-| 0.60 | 3.173 mm | 60.09° | |
-| 0.50 | 2.917 mm | 47.03° | |
-| 0.40 | 1.931 mm | 31.52° | |
-| 0.30 | 0.840 mm | 15.82° | |
-| 0.20 | 0.109 mm | 2.45° | ✅ |
+| 1.00 | 1.984 mm | 93.03° | |
+| 0.80 | 2.448 mm | 80.04° | |
+| 0.60 | 3.175 mm | 63.16° | |
+| 0.50 | 2.919 mm | 51.03° | |
+| 0.40 | 2.090 mm | 35.78° | |
+| 0.30 | 1.019 mm | 19.31° | |
+| 0.20 | 0.196 mm | 4.62° | ✅ |
 
-上記はFrame 24～49の軌道に対する縮尺探索の結果です。
+公開用環境のFrame 0〜49で評価しました。全フレームのIKが収束し、最大位置誤差3 mm以下、最大姿勢偏差10°以下、隣接フレームの最大関節変化12°以下を満たした候補は0.20のみでした。
 
-選択した縮尺を使用し、STEP04で全フレームを再現します。
-
-### 7.5 STEP05 — Physics-Based Grasping
+### 7.5 STEP04 — Physics-Based Grasping
 
 MuJoCo上にCubeを配置し、
 SO-101による物理的な把持と持ち上げを検証します。
@@ -330,10 +327,10 @@ SO-101による物理的な把持と持ち上げを検証します。
 | LIFT | Cubeの持ち上げ |
 | HOLD | 持ち上げた状態で保持 |
 
-接近・持ち上げ軌道にはSTEP04の全軌道を利用し、
+接近・持ち上げ軌道にはSTEP03の全軌道を利用し、
 グリッパーの開閉および保持動作は個別に設計しています。
 
-### 7.6 STEP06 — Joint Angle Extraction and Compression
+### 7.6 STEP05 — Joint Angle Extraction and Compression
 
 物理シミュレーションから各関節の角度を抽出し、
 実機への転移に向けて相対角度への変換と軌道圧縮を行います。
@@ -357,7 +354,7 @@ SO-101による物理的な把持と持ち上げを検証します。
 - 各関節の累積移動角度
 - 軌道圧縮後のキーフレーム
 
-### 7.7 STEP07 — Gripper Mapping
+### 7.7 STEP06 — Gripper Mapping
 
 MuJoCo上のグリッパー関節角度と、
 グリッパーの開口幅との対応関係を算出します。
@@ -370,15 +367,15 @@ MuJoCo上のグリッパー関節角度と、
 - Tip Gap — グリッパー先端の衝突形状間の距離
 - Pad Minimum — 指定した把持面の衝突形状間の最短距離
 
-### 7.8 STEP08 — Physical Gripper Calibration（Planned）
+### 7.8 STEP07 — Physical Gripper Calibration（Planned）
 
 実機SO-101のグリッパー開閉状態を測定し、
 LeRobotのグリッパーポイントと開口幅の対応関係を取得します。
 
-STEP07の結果と組み合わせて、
+STEP06の結果と組み合わせて、
 シミュレーションと実機の単位変換を行います。
 
-### 7.9 STEP09 — Sequential Motion Generation（Planned）
+### 7.9 STEP08 — Sequential Motion Generation（Planned）
 
 シミュレーションで得られた関節軌道を、
 実機側の動作形式に変換します。
@@ -390,7 +387,7 @@ STEP07の結果と組み合わせて、
 - motor_steps.jsonの生成
 - 逐次動作による再シミュレーション
 
-### 7.10 STEP10 — Sim-to-Real Evaluation（Planned）
+### 7.10 STEP09 — Sim-to-Real Evaluation（Planned）
 
 生成された動作指令を実機SO-101に適用し、
 シミュレーション結果との比較評価を行います。
@@ -436,7 +433,7 @@ Expertの最終状態を基準として算出しています。
 | 最大軌道追従誤差 | 0.275 mm |
 | 最大関節角度変化／元フレーム | 3.007° |
 
-上記はSTEP04の全フレームを対象とした評価結果です。
+上記はSTEP03の全フレームを対象とした評価結果です。
 
 軌道追従誤差は、縮尺変換後のSO-101目標軌道に対する
 シミュレーション上の追従誤差です。
@@ -454,7 +451,7 @@ Expertの最終状態を基準として算出しています。
 
 ### 8.4 SO-101の初期関節角度と累積移動角度
 
-STEP05の物理シミュレーション結果を示します。
+STEP04の物理シミュレーション結果を示します。
 
 | Motor ID | Initial Angle | Net Change | Total Travel |
 |---|---:|---:|---:|
@@ -470,7 +467,7 @@ STEP05の物理シミュレーション結果を示します。
 - Total Travel — 全動作区間における絶対角度変化の累積値
 
 ID6はMuJoCo上の関節角度です。
-LeRobotのグリッパーポイントへの換算はSTEP08以降で行います。
+LeRobotのグリッパーポイントへの換算はSTEP07以降で行います。
 
 ### 8.5 軌道圧縮
 
@@ -508,17 +505,17 @@ Cube保持時には、閉鎖指令角度と実際の関節角度に差が生じ�
 
 ---
 
+<a id="videos"></a>
+
 ## 9. デモ動画（Demonstrations）
 
-STEP02の比較動画は左に姿勢補正済みのExpert、右にLeWM MPCを表示します。初期姿勢から始まり、右画面の表示がFrame 24で「MPC start」に切り替わります。各画面にはFrame 24を基準とするCubeの高さ変化を表示します。
-
-| STEP | 動画の内容と作成状況 |
-|---|---|
-| 02 | [比較動画の生成手順](#step02)（生成済み、全50フレーム、5 fps、10秒） |
-| 03・04 | UR5eからSO-101への軌道変換と全区間の比較 |
-| 05 | SO-101の接近・把持・持ち上げ・保持 |
-| 06・07 | 関節角度の推移とグリッパーの開口幅 |
-| 09・10 | 逐次動作の再生と実機比較（実験予定） |
+| STEP | 動画 | 見どころ |
+|---|---|---|
+| 02 | [YouTubeでSTEP02を見る](https://youtu.be/IpWpDi4lKIA) | 初期姿勢からExpertとMPCを比較。Frame 24から計画が分岐 |
+| 03 | [比較動画（MP4）](examples/step03/comparison_full.mp4) | UR5eとSO-101の下降・上昇。グリッパーの目標角度は固定 |
+| 04 | [YouTubeでSTEP04を見る](https://youtu.be/v0cVruJvnd0) | 指が閉じてからCubeが床を離れ、空中で保持されるまで |
+| 05 | [YouTubeでSTEP05を見る](https://youtu.be/BwfXN69oOCA) | 6軸の目標角度、シミュレーション角度、圧縮後のキーフレーム |
+| 06 | [YouTubeでSTEP06を見る](https://youtu.be/q73qahuCVXM) | グリッパー先端間とパッド間の距離の違い |
 
 ---
 
@@ -552,18 +549,21 @@ LeWM-SO101/
 ├── scripts/
 │   ├── LeWM_Model.py
 │   ├── 01_LeWM_Cube_Inference.py
-│   └── 02_LeWM_Cube_Replay.py
+│   ├── 02_LeWM_Cube_Replay.py
+│   ├── 03_SO101_Retarget.py
+│   ├── 04_SO101_Grasp.py
+│   ├── 05_SO101_Relative.py
+│   └── 06_SO101_GripperMapping.py
 ├── external/
 │   ├── le-wm/
 │   └── mujoco_menagerie/robotstudio_so101/
-├── examples/step01/           # 公開済みの再現結果
+├── examples/                 # step01/ 〜 step06/ の入力・結果例
 ├── checkpoints/hf_cube/      # ローカルに取得
 │   ├── config.json
 │   └── weights.pt
 ├── datasets/
 │   └── cube_single_expert.h5 # ローカルで展開
-├── results/step01/           # 推論結果
-├── results/step02/           # 比較動画・画像・再生評価
+├── results/                  # step01/ 〜 step06/ の実行別出力
 └── logs/                     # 実行ログ
 ```
 
@@ -1178,7 +1178,7 @@ Expert参照軌道の生成および行動データの正規化に使用しま�
 > 学習済みモデルおよびデータセットはGitHubの管理対象外です。
 > `.gitignore` により、それぞれのディレクトリを除外しています。
 >
-> 本リポジトリをクローンした後、上記のダウンロード手順を実行してください。
+> STEP01から推論する場合に取得してください。保存済みの指令でSTEP02から始める場合は不要です。
 
 #### 11.9.7 所要時間と展開後の整理
 
@@ -1210,6 +1210,11 @@ cd /opt/LeWM-SO101
 | 公開済みの結果を確認 | [評価値](examples/step01/summary.json)・[軌道](examples/step01/mpc_trajectory.csv) | リポジトリのみ |
 | 世界モデルの推論を再実行 | 第11章 → STEP01 | 学習済みモデル・Expertデータ・GPU |
 | 保存した指令から比較動画を生成 | [STEP02](#step02) | 11.1〜11.7の環境と examples/step01/ を使用。11.8・11.9は省略可能 |
+
+**手元で再現する場合**は、次の2通りから選べます。
+
+- 各工程を単独で確認する場合は、各節のコマンドをそのまま実行します。入力はリポジトリ内の `examples/stepNN/` です。
+- 自分で生成した結果を順に使う場合は、[12.7の一括実行](#pipeline)を使います。各工程の出力は `results/` に残り、サンプルを上書きしません。
 
 ### 12.1 STEP01 — LeWM Cube Inference
 
@@ -1385,6 +1390,8 @@ Final lift 233.076 mm
 
 ### 12.2 STEP02 — ExpertとLeWM MPCの比較再生
 
+[YouTubeでSTEP02を見る](https://youtu.be/IpWpDi4lKIA)
+
 #### 12.2.1 再生の仕組み
 
 [02_LeWM_Cube_Replay.py](scripts/02_LeWM_Cube_Replay.py) は、同じ初期状態から2本の指令列をMuJoCoのCubeEnvで順に実行します。保存済みの位置は誤差の計算に使います。
@@ -1457,9 +1464,145 @@ Episode 109、Seed 42、EGLでの実行結果です。位置誤差は各フレ�
 
 両系列とも、保存指令から各自の位置軌道を再現できました。**0.000 mmは同じ系列を再生したときの誤差です。** ExpertとMPCの最終上昇量には約11.95 mmの差があります。姿勢や画像の完全一致、異なる実行環境での一致は今回の評価に含めていません。
 
-### 12.3 STEP03〜10の再現手順（準備中）
+<a id="step03"></a>
 
-次のSTEP03では、全区間の相対手先軌道をSO-101の作業空間に合わせ、逆運動学で関節角度を求めます。比較表示にはSTEP02の `mpc_frames.npy` を使用する予定です。
+### 12.3 STEP03 — SO-101への軌道転移
+
+[比較動画](examples/step03/comparison_full.mp4) · [初期姿勢](examples/step03/initial_pose.png) · [評価結果](examples/step03/summary.json)
+
+STEP02の `relative_full.csv` からFrame 24を基準にしたXZ変位を取り出し、ID2〜4の逆運動学を解きます。ID1・5・6の目標は固定します。左側のUR5e画像には `mpc_frames.npy` を使います。
+
+```bash
+cd /opt/LeWM-SO101
+source /opt/uvenv/lewm-so101/bin/activate
+mkdir -p logs
+set -o pipefail
+python -u scripts/03_SO101_Retarget.py --source examples/step02 --gl egl --seconds 0.2 2>&1 | tee logs/03.log
+```
+
+元の50フレームを補間し、25 fpsで246フレームを出力します。目標の手先高さは初期89.43 mm、Frame 24で38.46 mm、最終84.75 mmです。Cubeを置く前に下降と上昇を確認できます。
+
+| 指標 | 公開用環境の結果 |
+|---|---:|
+| 採用縮尺 | 0.20 |
+| 最大IK位置誤差 | 0.196 mm |
+| 最大姿勢偏差 | 4.620° |
+| 最大関節変化 | 3.007° |
+| 追従誤差 RMSE / 最大 | 0.138 / 0.275 mm |
+
+`scale_search.csv` に各候補の評価、`ik.csv` にSTEP04への入力、`initial_angles.csv` と `joint_angles.csv` に初期角度と時系列を保存します。正面・側面・上面は `initial_front.png`、`initial_side.png`、`initial_top.png` で確認できます。
+
+<a id="step04"></a>
+
+### 12.4 STEP04 — Cubeの把持と持ち上げ
+
+[YouTubeでSTEP04を見る](https://youtu.be/v0cVruJvnd0) · [把持の拡大動画](examples/step04/grasp_zoom.mp4) · [評価結果](examples/step04/summary.json)
+
+STEP03の `ik.csv` と `summary.json` を読み、Cubeに合わせて把持位置と初期姿勢を再計算します。接近・上昇には転移したXZ軌道を使い、開閉と保持のタイミングはスクリプトで指定します。
+
+```bash
+python -u scripts/04_SO101_Grasp.py --source examples/step03 \
+    --cube-mm 50 --mass-g 50 --x 210 --platform-mm 0 --gl egl 2>&1 | tee logs/04.log
+```
+
+Cubeの中心は (210, 0, 25) mm、質量は仮定値50 gです。ID6の開き目標は1.15 rad、閉じ目標は0.35 radです。比較動画ではSO-101固有の開閉・保持中にUR5e画像を一時停止します。
+
+| 指標 | 結果 |
+|---|---:|
+| 最大 / 最終上昇量 | 40.960 / 39.978 mm |
+| 保持中の最低上昇量 | 39.978 mm |
+| 保持中の両指接触率 | 100% |
+| 保持中の支持面接触率 | 0% |
+| 動作時間 | 12.8秒 |
+| 把持判定 | `held: true` |
+
+保持中の最低上昇量が目標上昇量の70%以上（今回32.40 mm以上）、両指接触率が90%以上、支持面への接触がゼロのときに成功と判定します。`grasp_full.mp4` で全体を、`grasp_zoom.mp4` で指先を確認できます。
+
+<a id="step05"></a>
+
+### 12.5 STEP05 — 相対関節角度と軌道圧縮
+
+[YouTubeでSTEP05を見る](https://youtu.be/BwfXN69oOCA) · [角度グラフ](examples/step05/relative_angles.png) · [キーフレーム](examples/step05/keyframes.csv)
+
+```bash
+python -u scripts/05_SO101_Relative.py --source examples/step04 --tol 0.25 2>&1 | tee logs/05.log
+```
+
+STEP04の `joint_angles.csv`、`initial_angles.csv`、`ik.csv`、`summary.json` を使用します。各フェーズの境界と目標角度の方向転換点を残し、線形補間の最大誤差が許容値に収まるように点を追加します。
+
+| 指標 | 結果 |
+|---|---:|
+| 元のサンプル数 → キーフレーム数 | 2,561 → 50 |
+| データ点削減率 | 98.05% |
+| 許容誤差 / 最大復元誤差 | 0.250° / 0.223° |
+
+`full_relative.csv` は全サンプル、`keyframes.csv` は圧縮後の同時目標です。`ctrl` は目標、`sim` はシミュレーションで実現した角度を示します。`delta` は同じ表の前行との差、`from_start` は初期位置との差です。
+
+0.223°は目標角度を復元したときの誤差です。`source_held` はSTEP04の判定を引き継いでいます。圧縮後の逐次動作による把持はSTEP08で評価する予定です。
+
+<a id="step06"></a>
+
+### 12.6 STEP06 — ID6の角度と開口幅
+
+[YouTubeでSTEP06を見る](https://youtu.be/q73qahuCVXM) · [角度対応表](examples/step06/mapping.csv) · [測定位置](examples/step06/angles.png)
+
+```bash
+python -u scripts/06_SO101_GripperMapping.py --source examples/step05 2>&1 | tee logs/06.log
+```
+
+STEP05の全サンプルとキーフレームを読み、MuJoCoモデルの順運動学で開口幅を算出します。`tip_gap_mm` は両指の先端球の中心線上で測った表面間距離、`pad_min_signed_mm` は選択した指先の衝突形状間の最小符号付き距離です。
+
+| フェーズ終了時 | ID6目標角度 | ID6実現角度 | 先端間 mm | パッド間 mm |
+|---|---:|---:|---:|---:|
+| INITIAL | 41.692° | 41.692° | 70.622 | 64.042 |
+| OPEN | 65.890° | 65.905° | 99.304 | 84.350 |
+| APPROACH | 65.890° | 65.890° | 99.287 | 84.340 |
+| DESCEND | 65.890° | 65.890° | 99.287 | 84.340 |
+| CLOSE | 20.054° | 29.839° | 55.341 | 51.507 |
+| GRIP | 20.054° | 29.372° | 54.726 | 50.998 |
+| LIFT | 20.054° | 27.137° | 51.769 | 48.559 |
+| HOLD | 20.054° | 27.057° | 51.662 | 48.471 |
+
+モデルの関節範囲を走査した先端間距離は2.626〜131.859 mm、今回の動作中は51.662〜99.304 mmでした。実機の可動範囲は未測定です。保持時はCubeとの接触により、閉じ目標と実現角度が異なります。
+
+`mapping.csv` に角度ごとの幅、`phases.csv` にフェーズ終了値、`keyframe_gaps.csv` に目標角度・実現角度それぞれの幅を保存します。
+
+<a id="pipeline"></a>
+
+### 12.7 STEP02〜06を続けて実行する
+
+第11章の11.1〜11.7を済ませた環境で、以下をまとめてBashに貼り付けます。STEP01の公開サンプルから開始し、各コマンドが出力したディレクトリを次へ渡します。STEP04の比較画像にも今回のSTEP02の出力を指定します。
+
+```bash
+(
+set -eo pipefail
+cd /opt/LeWM-SO101
+source /opt/uvenv/lewm-so101/bin/activate
+mkdir -p logs
+
+run_step() {
+    local num="$1"
+    shift
+    python -u "$@" 2>&1 | tee "logs/$num.log"
+    OUT=$(sed -n -e 's/^OUTPUT //p' -e 's/^STEP 05 OFFLINE COMPLETE //p' "logs/$num.log" | tail -1)
+    test -f "$OUT/summary.json"
+}
+
+run_step 02 scripts/02_LeWM_Cube_Replay.py --source examples/step01 --gl egl --fps 5
+frames="$OUT/mpc_frames.npy"
+run_step 03 scripts/03_SO101_Retarget.py --source "$OUT" --gl egl --seconds 0.2
+run_step 04 scripts/04_SO101_Grasp.py --source "$OUT" --frames "$frames" \
+    --cube-mm 50 --mass-g 50 --x 210 --platform-mm 0 --gl egl
+python -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["held"] else "STEP04 grasp failed")' "$OUT/summary.json"
+run_step 05 scripts/05_SO101_Relative.py --source "$OUT" --tol 0.25
+run_step 06 scripts/06_SO101_GripperMapping.py --source "$OUT"
+cat "$OUT/phases.csv"
+)
+```
+
+### 12.8 STEP07への引き継ぎ（実機計測予定）
+
+ThinkPad側では [測定テンプレート](examples/step06/step07_template.csv) を別名でコピーして使用します。開く方向と閉じる方向を区別し、ID6の読取ポイントと同じ位置で測った先端開口幅（mm）を記録します。実機の最小・最大に加え、今回の動作範囲とCubeの一辺に近い50 mm付近を重点的に照合します。
 
 ---
 

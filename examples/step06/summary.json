@@ -1,0 +1,39 @@
+{
+  "model": "/opt/LeWM-SO101/external/mujoco_menagerie/robotstudio_so101/so101.xml",
+  "source": "/opt/LeWM-SO101/examples/step05",
+  "keyframes": 50,
+  "tip_range_mm": [
+    2.6255555569615767,
+    131.85850141266275
+  ],
+  "trajectory_tip_range_mm": [
+    51.66220260823123,
+    99.3036918305121
+  ],
+  "version": "3.17.0",
+  "range_deg": [
+    -10.000004285756797,
+    99.99999702094436
+  ],
+  "fixed": [
+    "fixed_jaw_box3",
+    "fixed_jaw_box4",
+    "fixed_jaw_box5",
+    "fixed_jaw_box6",
+    "fixed_jaw_box7",
+    "fixed_jaw_sph_tip1",
+    "fixed_jaw_sph_tip2",
+    "fixed_jaw_sph_tip3"
+  ],
+  "moving": [
+    "moving_jaw_box2",
+    "moving_jaw_box3",
+    "moving_jaw_sph_tip1",
+    "moving_jaw_sph_tip2",
+    "moving_jaw_sph_tip3"
+  ],
+  "tip": "tip1 sphere surfaces along center line",
+  "pad": "Minimum signed distance among listed distal collision proxies only. Negative = overlap.",
+  "note": "FK sweep, not feasible motion or cube capacity. No point conversion.",
+  "samples": 2561
+}
