@@ -1,0 +1,18 @@
+{
+  "measured_counts": [
+    18,
+    19
+  ],
+  "point_range": [
+    0.28,
+    79.28
+  ],
+  "nodes": 35,
+  "mean_abs_mm": 0.9276273957437129,
+  "peak_abs_mm": 2.333333333333343,
+  "at_50mm_open_close": [
+    25.1487,
+    25.36
+  ],
+  "note": "Linear interpolation at union of measured points in shared range. One unloaded sweep per direction. Excludes estimates and manual closure. Not grasp commands."
+}

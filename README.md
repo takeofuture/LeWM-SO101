@@ -15,9 +15,10 @@
 > **Draft — 2026/12/28**
 >
 > **STEP01〜06をEC2で再現しました。** SO-101はMuJoCo上で一辺50 mmのCubeを持ち上げ、保持終了時の上昇量は39.98 mmでした。
-> 公開用環境ではSTEP01でUR5eがCubeを233.08 mm持ち上げました。STEP02で保存指令を再生すると、全50フレームで手先とCubeの位置が各保存軌道と一致しました。実機での把持は未評価です。
+> 公開用環境ではSTEP01でUR5eがCubeを233.08 mm持ち上げました。STEP02で保存指令を再生すると、全50フレームで手先とCubeの位置が各保存軌道と一致しました。
+> STEP07では実機のID6を無負荷で計測しました。開閉37点から求めた50 mm相当の読取値は、開く方向で約25.15ポイント、閉じる方向で約25.36ポイントです。実機でのCube把持は未評価です。
 
-[再現手順](#reproduction) · [STEP01の結果](examples/step01/summary.json) · [全動作指令](examples/step01/all_actions.csv) · [STEP02の動画を生成](#step02) · [デモ動画4本](#videos) · [STEP03〜06の実行](#step03)
+[再現手順](#reproduction) · [STEP01の結果](examples/step01/summary.json) · [全動作指令](examples/step01/all_actions.csv) · [STEP02の動画を生成](#step02) · [デモ動画4本](#videos) · [STEP03〜06の実行](#step03) · [STEP07の実測と解析](#step07)
 
 ---
 
@@ -48,7 +49,7 @@
 | Additional Model Training | None |
 
 > All results above are obtained from simulation.
-> Physical robot validation is planned.
+> STEP07 covers unloaded gripper calibration. Physical grasp validation is pending.
 
 ### 1.2 公開済みデータ
 
@@ -174,7 +175,7 @@ flowchart TD
 | ロボットモデル | MuJoCo Menagerie |
 | 元ロボット | UR5e + Robotiq Gripper |
 | 転移先ロボット | SO-101 |
-| 実機制御（予定） | Hugging Face LeRobot |
+| 実機計測・制御 | Hugging Face LeRobot |
 | 深層学習フレームワーク | PyTorch |
 | 数値計算 | NumPy / SciPy |
 | 動画生成 | FFmpeg |
@@ -186,7 +187,7 @@ flowchart TD
 
 ## 6. 実験工程（Experimental Pipeline）
 
-全9工程のうちSTEP01〜06を公開用環境で実行しました。縮尺探索と全フレームの再現はSTEP03に統合しています。
+全9工程のうちSTEP01〜06をEC2で実行し、STEP07ではThinkPadで実機計測、EC2で解析を行いました。縮尺探索と全フレームの再現はSTEP03に統合しています。
 
 | STEP | プログラム | 内容 | 新環境 |
 |---|---|---|---|
@@ -197,7 +198,7 @@ flowchart TD
 | [04](#step04) | [04_SO101_Grasp.py](scripts/04_SO101_Grasp.py) | Cube把持・持ち上げ | 再現済み |
 | [05](#step05) | [05_SO101_Relative.py](scripts/05_SO101_Relative.py) | 相対関節角度の抽出・圧縮 | 再現済み |
 | [06](#step06) | [06_SO101_GripperMapping.py](scripts/06_SO101_GripperMapping.py) | グリッパー開口幅の算出 | 再現済み |
-| 07 | 実機計測 | ID6ポイントと先端開口幅の対応付け | 計画中 |
+| [07](#step07) | [07_SO101_Calibration.py](scripts/07_SO101_Calibration.py) | ID6ポイントと先端開口幅の対応付け | 実測・解析済み |
 | 08 | 逐次動作の検証 | motor_steps.json生成・逐次シミュレーション | 計画中 |
 | 09 | 実機評価 | 実機とシミュレーションの比較 | 計画中 |
 
@@ -375,13 +376,9 @@ MuJoCo上のグリッパー関節角度と、
 - Tip Gap — グリッパー先端の衝突形状間の距離
 - Pad Minimum — 指定した把持面の衝突形状間の最短距離
 
-### 7.8 STEP07 — Physical Gripper Calibration（Planned）
+### 7.8 STEP07 — Physical Gripper Calibration
 
-実機SO-101のグリッパー開閉状態を測定し、
-LeRobotのグリッパーポイントと開口幅の対応関係を取得します。
-
-STEP06の結果と組み合わせて、
-シミュレーションと実機の単位変換を行います。
+実機のグリッパーを無負荷で開閉し、ID6の読取ポイントと指先の内側の距離を測定しました。開く方向と閉じる方向の対応曲線を別々に作り、STEP06の先端開口幅を実機の位置に換算しました。[測定手順と解析結果](#step07) を参照してください。
 
 ### 7.9 STEP08 — Sequential Motion Generation（Planned）
 
@@ -475,7 +472,7 @@ STEP04の物理シミュレーション結果を示します。
 - Total Travel — 全動作区間における絶対角度変化の累積値
 
 ID6はMuJoCo上の関節角度です。
-LeRobotのグリッパーポイントへの換算はSTEP07以降で行います。
+LeRobotのグリッパーポイントへの換算は[STEP07](#step07)で先端開口幅を介して行いました。
 
 ### 8.5 軌道圧縮
 
@@ -560,11 +557,16 @@ LeWM-SO101/
 │   ├── 03_SO101_Retarget.py
 │   ├── 04_SO101_Grasp.py
 │   ├── 05_SO101_Relative.py
-│   └── 06_SO101_GripperMapping.py
+│   ├── 06_SO101_GripperMapping.py
+│   └── 07_SO101_Calibration.py
+├── hardware/
+│   ├── 1.test_motor.py
+│   ├── 2.test_motor.py
+│   └── hw_requirements.txt
 ├── external/
 │   ├── le-wm/
 │   └── mujoco_menagerie/robotstudio_so101/
-├── examples/                 # step01/ 〜 step06/ の入力・結果例
+├── examples/                 # step01/ 〜 step07/ の入力・結果例
 ├── checkpoints/hf_cube/      # ローカルに取得
 │   ├── config.json
 │   └── weights.pt
@@ -574,7 +576,7 @@ LeWM-SO101/
 └── logs/                     # 実行ログ
 ```
 
-`scripts/`、`external/`、`examples/` をGitで管理しています。
+`scripts/`、`hardware/`、`external/`、`examples/` をGitで管理しています。
 `checkpoints/`、`datasets/`、`results/`、`logs/` はローカル専用です。
 
 ### 10.3 External Dependencies
@@ -584,7 +586,7 @@ LeWM-SO101/
 | [LeWorldModel](https://github.com/lucas-maes/le-wm) | 世界モデル・推論 |
 | [MuJoCo](https://github.com/google-deepmind/mujoco) | 物理シミュレーション |
 | [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) | SO-101ロボットモデル |
-| [LeRobot](https://github.com/huggingface/lerobot) | 実機制御・実機観測（予定） |
+| [LeRobot](https://github.com/huggingface/lerobot) | 実機グリッパーの操作・位置読取 |
 
 学習済みモデルおよび大容量データセットは、
 外部の配布元から取得する構成とします。
@@ -1216,6 +1218,7 @@ cd /opt/LeWM-SO101
 |---|---|---|
 | 公開済みの結果を確認 | [評価値](examples/step01/summary.json)・[軌道](examples/step01/mpc_trajectory.csv) | リポジトリのみ |
 | 世界モデルの推論を再実行 | 第11章 → STEP01 | 学習済みモデル・Expertデータ・GPU |
+| 実機計測データを再解析 | [STEP07](#step07) | 保存済みCSVとPython環境。実機接続不要 |
 | 保存した指令から比較動画を生成 | [STEP02](#step02) | 11.1〜11.7の環境と examples/step01/ を使用。11.8・11.9は省略可能 |
 
 **手元で再現する場合**は、次の2通りから選べます。
@@ -1570,7 +1573,7 @@ STEP05の全サンプルとキーフレームを読み、MuJoCoモデルの順�
 | LIFT | 20.054° | 27.137° | 51.769 | 48.559 |
 | HOLD | 20.054° | 27.057° | 51.662 | 48.471 |
 
-モデルの関節範囲を走査した先端間距離は2.626〜131.859 mm、今回の動作中は51.662〜99.304 mmでした。実機の可動範囲は未測定です。保持時はCubeとの接触により、閉じ目標と実現角度が異なります。
+モデルの関節範囲を走査した先端間距離は2.626〜131.859 mm、今回の動作中は51.662〜99.304 mmでした。STEP07で取得した実機の無負荷測定範囲は4〜130 mmです。保持時はCubeとの接触により、閉じ目標と実現角度が異なります。
 
 `mapping.csv` に角度ごとの幅、`phases.csv` にフェーズ終了値、`keyframe_gaps.csv` に目標角度・実現角度それぞれの幅を保存します。
 
@@ -1607,9 +1610,122 @@ cat "$OUT/phases.csv"
 )
 ```
 
-### 12.8 STEP07への引き継ぎ（実機計測予定）
+<a id="step07"></a>
 
-ThinkPad側では [測定テンプレート](examples/step06/step07_template.csv) を別名でコピーして使用します。開く方向と閉じる方向を区別し、ID6の読取ポイントと同じ位置で測った先端開口幅（mm）を記録します。実機の最小・最大に加え、今回の動作範囲とCubeの一辺に近い50 mm付近を重点的に照合します。
+### 12.8 STEP07 — SO-101実機のグリッパー開口幅を測定・換算する
+
+[測定データ](examples/step07/measurements.csv) · [解析コード](scripts/07_SO101_Calibration.py) · [評価結果](examples/step07/summary.json)
+
+**実測済みデータから解析だけを再現する場合は、12.8.3へ進んでください。** 実機への接続、学習済みモデル、Expertデータセットは不要です。
+
+#### 12.8.1 ThinkPadでの無負荷測定
+
+SO-101にCubeを挟まず、ID6の読取値とグリッパー先端の内側同士の距離を記録しました。ID1〜5の単位は度、ID6の単位はLeRobotのポイントです。
+
+| ファイル | 役割 |
+|---|---|
+| [hardware/1.test_motor.py](hardware/1.test_motor.py) | 今回使用した対話式の相対移動と位置表示 |
+| [hardware/2.test_motor.py](hardware/2.test_motor.py) | 今後の逐次実行用。JSONの各要素を順に読み、直前の実測位置に相対量を加算 |
+| [hardware/hw_requirements.txt](hardware/hw_requirements.txt) | ThinkPadの環境記録。EC2用の requirements.txt とは別管理 |
+
+測定にはThinkPadの既存の `lerobot` 仮想環境を使用しました。実験機のポートは `/dev/ttyACM0`、ロボットIDは `takeo_so101` です。別の機体では接続先と機体固有の較正設定を確認してください。実機環境の新規構築は未検証です。
+
+> 実機用スクリプトは全軸のトルクを切り替えます。ID6のみを選んでもアームの姿勢が変わることがあります。落下を防ぐ支持を用意し、手や測定器を指の可動域に入れずに測定します。
+
+今回の起動コマンド（ThinkPad、実機接続あり）
+
+```bash
+cd ~/lerobot
+python 1.test_motor.py
+```
+
+1. 初期状態を記録し、メニューで動作確認の `1`、モーターIDの `6` を選択しました。
+2. 開く方向は主に＋5ポイント、閉じる方向は主に−5ポイントずつ移動し、閉じ側の終端付近では刻みを小さくしました。入力値はその時点の読取位置からの相対量です。
+3. 各動作後、約2秒後に表示される `AFTER` の `gripper.pos` と先端開口幅を記録しました。例えば目標5.00ポイントに対し、実測4.83ポイント、開口幅13 mmでした。換算には実測値を採用しました。
+4. 開く方向と閉じる方向を各1回測定しました。終了操作はメニューの `2`（トルクOFF指令）です。
+
+#### 12.8.2 採用した測定値と除外した記録
+
+[STEP06の記入用テンプレート](examples/step06/step07_template.csv) と同じ4列で保存しました。行を追加する場合は、開く方向は昇順、閉じる方向は降順に並べます。
+
+```csv
+direction,point_readback,tip_gap_mm,notes
+manual,,0,reference
+opening,0.00,4,measured
+opening,4.83,13,measured
+```
+
+| 方向 | 採用点数 | 読取値（測定順） | 先端開口幅 |
+|---|---:|---:|---:|
+| Opening | 18 | 0.00 → 79.35 | 4 → 130 mm |
+| Closing | 19 | 79.28 → 0.28 | 129 → 4 mm |
+
+合計37点を解析しました。手動で完全に閉じたときの0 mmは機械的な参考値です。プログラム上の0.00ポイントでは4 mmでした。閉じ始めの83.89ポイントに対する130 mmは推定値です。この2行は補間から除外しました。130 mmは今回確認した最大の実測値で、機械的な限界は確定していません。
+
+#### 12.8.3 EC2で換算表とグラフを再生成する
+
+`examples/step07/measurements.csv` を入力に使います。次のコマンドでは、STEP06の出力2件もそろっていることを確認し、同じディレクトリに解析結果を再生成します。既存の解析結果は上書きされます。
+
+```bash
+(
+set -eo pipefail
+cd /opt/LeWM-SO101
+source /opt/uvenv/lewm-so101/bin/activate
+mkdir -p logs
+test -s examples/step07/measurements.csv
+test -s examples/step06/phases.csv
+test -s examples/step06/keyframe_gaps.csv
+python -u scripts/07_SO101_Calibration.py 2>&1 | tee logs/07.log
+cat examples/step07/summary.json
+cat examples/step07/phase_reference.csv
+wc -l examples/step07/keyframe_reference.csv
+)
+```
+
+今回のSTEP05は50キーフレームなので、最後の行数はヘッダーを含めて51行が期待値です。解析コード単体では `phases.csv` がないと組み込みの参考値を使い、`keyframe_gaps.csv` がないとキーフレーム換算表の生成を省略します。
+
+#### 12.8.4 開閉方向の差
+
+![ID6の実測ポイントと先端開口幅、同一ポイントでの閉じ方向と開き方向の差](examples/step07/calibration.png)
+
+開閉方向では測定したポイントが少しずれています。両方向で共通する0.28〜79.28ポイントに絞り、どちらかで測定した35点に対して、それぞれの開口幅を区分線形補間しました。グラフ下段は同じポイントにおける「閉じる方向の幅 − 開く方向の幅」です。
+
+| 評価項目 | 結果 |
+|---|---:|
+| 開閉差の絶対値の平均 | 0.928 mm |
+| 開閉差の絶対値の最大 | 2.333 mm |
+| 50 mm相当の読取値（開く方向） | 25.1487ポイント |
+| 50 mm相当の読取値（閉じる方向） | 25.3600ポイント |
+| 50 mmでの方向差 | 0.2113ポイント |
+
+例えば閉じる方向の50 mmは、43 mmで21.72ポイント、52 mmで26.40ポイントという実測値から求めました。小数桁は補間計算の表示精度です。手作業による読み取りの不確かさは約±1〜2 mmと見積もっています。各方向1回の測定のため、機械的な遊びと測定ばらつきの寄与は分離できません。
+
+#### 12.8.5 STEP06との対応とSTEP08への引き継ぎ
+
+下表はSTEP06の先端開口幅（表示値）を、実機の無負荷曲線で逆引きした参考値です。例えばシミュレーションで開いたときの99.304 mmは、実機で開く方向の約57.06ポイントに相当します。
+
+| フェーズ | SIM先端開口幅（mm） | Opening（ポイント） | Closing（ポイント） |
+|---|---:|---:|---:|
+| INITIAL | 70.622 | 37.18 | 38.28 |
+| OPEN | 99.304 | 57.06 | 56.97 |
+| APPROACH | 99.287 | 57.05 | 56.96 |
+| DESCEND | 99.287 | 57.05 | 56.96 |
+| CLOSE | 55.341 | 28.23 | 28.64 |
+| GRIP | 54.726 | 27.87 | 28.23 |
+| LIFT | 51.769 | 26.17 | 26.28 |
+| HOLD | 51.662 | 26.11 | 26.22 |
+
+**この表の値は、同じ開口幅に対応する絶対位置の推定値です。** `2.test_motor.py` が受け取る `angle` は直前の実測位置に加える相対量です。さらに、Cube接触中の実現開口幅だけでは把持力や閉じ指令を決められません。逐次指令の生成と再シミュレーションはSTEP08で扱います。
+
+| examples/step07/ のファイル | 内容 |
+|---|---|
+| measurements.csv | 手動全閉と推定値を含む元記録 |
+| opening.csv、closing.csv | 方向別に抽出した実測値 |
+| direction_gap.csv | 35点での開閉差 |
+| lookup.csv | 開口幅4〜130 mmを1 mm刻みで逆引き。方向別の測定範囲外は空欄 |
+| phase_reference.csv | STEP06のフェーズ別換算表 |
+| keyframe_reference.csv | STEP06のキーフレーム別換算表。上記コマンドで行数を確認 |
+| calibration.png、summary.json | 開閉曲線と定量評価 |
 
 ---
 
@@ -1628,7 +1744,7 @@ ThinkPad側では [測定テンプレート](examples/step06/step07_template.csv
 ### 13.2 今後の課題
 
 - 実機とシミュレーションの関節角度の対応付け
-- グリッパー開口幅の実機キャリブレーション
+- グリッパー開閉の反復測定と、Cube接触時の開口幅・保持性能の評価
 - 複数関節の同時動作から逐次動作への変換
 - 実機における重力、摩擦、バックラッシュの影響の評価
 - 異なるCubeサイズおよび初期位置への汎化性能
