@@ -1,0 +1,43 @@
+{
+  "trial": 3,
+  "frames": 50,
+  "jsonl_lines": 62,
+  "json_commands": 175,
+  "max_abs_per_command": [
+    0.0,
+    1.586998462,
+    1.251524178,
+    1.974077097,
+    0.0,
+    14.604264493
+  ],
+  "verified_all_frames": true,
+  "source_travel": [
+    0.0,
+    33.130137798,
+    20.069746427,
+    41.056332312,
+    0.0,
+    52.0505406
+  ],
+  "hardware_verified": false,
+  "step08_comparison_only": {
+    "projected_start": [
+      -1.8,
+      -6.24,
+      17.71,
+      101.98,
+      -84.7,
+      38.284847742
+    ],
+    "outside_frames": 40,
+    "max_excess": [
+      0.0,
+      5.045380076,
+      0.754731127,
+      0.383874247,
+      0.0,
+      7.205654644
+    ]
+  }
+}

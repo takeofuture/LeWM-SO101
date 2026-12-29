@@ -1,0 +1,20 @@
+{
+  "ids": [
+    2,
+    3,
+    4
+  ],
+  "rate": 0.2,
+  "source_trial": 2,
+  "feedback_sha256": "88cce38a30e427a3679c0e3d2bf842f3a90d06ffc43071be3914fa55421ba9ab",
+  "peak_correction": [
+    0.0,
+    0.574551038,
+    0.423540886,
+    0.167491711,
+    0.0,
+    0.0
+  ],
+  "method": "Selected axes only: previous relative target + rate*(original relative target - measured relative displacement). Hold offset during stationary segments. Unselected axes revert to original. No initial pose correction.",
+  "hardware_verified": false
+}

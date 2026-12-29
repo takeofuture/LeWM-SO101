@@ -1,0 +1,112 @@
+{
+  "trial": "STEP08 manual SO-101",
+  "date_local": "2026-12-28",
+  "cube_mm": 50,
+  "physical_mass_g": null,
+  "grasp": true,
+  "hold_duration_s": null,
+  "table_contact": null,
+  "manual_steps": 42,
+  "release_steps": 1,
+  "return_steps": 10,
+  "release": "dropped from grip",
+  "return_complete": false,
+  "sim_step04_final_rise_mm": 39.97825,
+  "observations": [
+    {
+      "after_seq": 0,
+      "phase": "initial",
+      "approx_bottom_gap_mm": null,
+      "ID1_deg": -1.8,
+      "ID2_deg": -6.24,
+      "ID3_deg": 17.71,
+      "ID4_deg": 101.98,
+      "ID5_deg": -84.7,
+      "ID6_pt": 67.21
+    },
+    {
+      "after_seq": 20,
+      "phase": "preclose",
+      "approx_bottom_gap_mm": null,
+      "ID1_deg": -1.8,
+      "ID2_deg": 3.16,
+      "ID3_deg": 35.82,
+      "ID4_deg": 81.76,
+      "ID5_deg": -87.87,
+      "ID6_pt": 67.21
+    },
+    {
+      "after_seq": 26,
+      "phase": "closing",
+      "approx_bottom_gap_mm": null,
+      "ID1_deg": -1.63,
+      "ID2_deg": 2.99,
+      "ID3_deg": 35.65,
+      "ID4_deg": 81.85,
+      "ID5_deg": -87.87,
+      "ID6_pt": 40.24
+    },
+    {
+      "after_seq": 39,
+      "phase": "lift_1",
+      "approx_bottom_gap_mm": 17,
+      "ID1_deg": -1.8,
+      "ID2_deg": 3.43,
+      "ID3_deg": 21.41,
+      "ID4_deg": 86.68,
+      "ID5_deg": -88.04,
+      "ID6_pt": 33.43
+    },
+    {
+      "after_seq": 40,
+      "phase": "lower",
+      "approx_bottom_gap_mm": null,
+      "ID1_deg": -1.8,
+      "ID2_deg": 3.43,
+      "ID3_deg": 27.65,
+      "ID4_deg": 86.68,
+      "ID5_deg": -88.04,
+      "ID6_pt": 33.43
+    },
+    {
+      "after_seq": 42,
+      "phase": "lift_2",
+      "approx_bottom_gap_mm": 29,
+      "ID1_deg": -1.8,
+      "ID2_deg": 3.52,
+      "ID3_deg": 17.63,
+      "ID4_deg": 86.68,
+      "ID5_deg": -88.04,
+      "ID6_pt": 33.43
+    },
+    {
+      "after_seq": 43,
+      "phase": "release",
+      "approx_bottom_gap_mm": null,
+      "ID1_deg": -1.8,
+      "ID2_deg": 3.52,
+      "ID3_deg": 17.63,
+      "ID4_deg": 86.68,
+      "ID5_deg": -88.04,
+      "ID6_pt": 38.04
+    },
+    {
+      "after_seq": 53,
+      "phase": "return_partial",
+      "approx_bottom_gap_mm": null,
+      "ID1_deg": -1.8,
+      "ID2_deg": -3.87,
+      "ID3_deg": 18.15,
+      "ID4_deg": 101.1,
+      "ID5_deg": -85.23,
+      "ID6_pt": 57.27
+    }
+  ],
+  "replay_validated": false,
+  "startup_commands_excluded": 1,
+  "total_logged_after_startup": 53,
+  "return_mae_id1_to_5_deg": 0.844,
+  "support_height_change_mm": -25,
+  "measured_tip_height_change_mm": null,
+  "photos": 11
+}

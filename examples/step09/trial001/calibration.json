@@ -1,0 +1,31 @@
+{
+  "trial": 1,
+  "max_deg": 15.0,
+  "max_gripper": 15.0,
+  "initial_gripper_pt": 38.284847742,
+  "initial_gap_mm": 70.62263188728423,
+  "gain_1_to_5": [
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "semantics": "Relative to previous planned target. Frame 0 is baseline. No positioning command.",
+  "id6": "STEP06 tip gap mapped through STEP07 by direction; unchanged gap retains previous point.",
+  "order": "Frame order, then substep, then ID1..6 for simultaneous ties. Zero deltas omitted in JSON.",
+  "timing": "Source timeline in timeline.csv. Players must handle timing separately.",
+  "source_sha256": {
+    "step05/keyframes.csv": "8b98b9a968340fce4ce1dbfc1bac4d78067a5ede0bcd60caad33d5dde7b51e14",
+    "step06/keyframe_gaps.csv": "ed6ba685fd18b0d413e89a8a99f7a81ab4a1696cfd55c85e55dc1b85c6c28d13",
+    "step07/lookup.csv": "980a982672a3e5bdbf5d97d9e5908f566c28b46777798e80a4edced9f1df95d6",
+    "step08/measurements.csv": "28188017517ee11e01edd901420a9acabab1f4bf53b31ff4ae4eb7435d588716"
+  },
+  "output_sha256": {
+    "converted_trajectory.csv": "0d4473b5627203f68d019903bb8aa346171c06955c0582e5a5e813ae28d33610",
+    "simultaneous.jsonl": "5a895ff6f06213b7122b236fbec7eeff42f8b121cab52315f763d6cfca495c08",
+    "outside_observed.csv": "ca1109514202a22796b311a30b054f8c3915dbe5b83df80d0a558ae6cfa3bff5",
+    "sequential.json": "61756042f1d4de75af9303a4f37164d4403836ae0cbc2f3f080b288d9a747b43",
+    "timeline.csv": "3fcdb1e74aee3e2e5579a080bdc539b44de7daad00c59ccabb45cc37e8bf7b5c"
+  }
+}

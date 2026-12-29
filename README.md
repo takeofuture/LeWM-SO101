@@ -12,13 +12,15 @@
 ![Robot](https://img.shields.io/badge/Robot-SO--101-red)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
-> **Draft — 2026/12/28**
+> **STEP10 実機評価までの記録 — 2026/12/29**
 >
 > **STEP01〜06をEC2で再現しました。** SO-101はMuJoCo上で一辺50 mmのCubeを持ち上げ、保持終了時の上昇量は39.98 mmでした。
 > 公開用環境ではSTEP01でUR5eがCubeを233.08 mm持ち上げました。STEP02で保存指令を再生すると、全50フレームで手先とCubeの位置が各保存軌道と一致しました。
-> STEP07では実機のID6を無負荷で計測しました。開閉37点から求めた50 mm相当の読取値は、開く方向で約25.15ポイント、閉じる方向で約25.36ポイントです。実機でのCube把持は未評価です。
+> STEP07では実機のID6を無負荷で計測しました。開閉37点から求めた50 mm相当の読取値は、開く方向で約25.15ポイント、閉じる方向で約25.36ポイントです。
+>
+> **実機結果**　LeWM由来のXZ軌道とスクリプトによる把持動作をSO-101に移し、Trial002でCubeの持ち上げを確認しました。同じ指令で空振りも発生し、持ち上げ後のトルクOFF時にはID6の過負荷エラーを記録しました。Trial003は補正候補の生成までです。
 
-[再現手順](#reproduction) · [STEP01の結果](examples/step01/summary.json) · [全動作指令](examples/step01/all_actions.csv) · [STEP02の動画を生成](#step02) · [デモ動画4本](#videos) · [STEP03〜06の実行](#step03) · [STEP07の実測と解析](#step07)
+[再現手順](#reproduction) · [STEP01の結果](examples/step01/summary.json) · [全動作指令](examples/step01/all_actions.csv) · [STEP02の動画を生成](#step02) · [デモ動画6本](#videos) · [STEP03〜06の実行](#step03) · [STEP07の実測と解析](#step07) · [手動試験](#step08) · [指令生成](#step09) · [実機結果・補正](#step10)
 
 ---
 
@@ -49,7 +51,7 @@
 | Additional Model Training | None |
 
 > All results above are obtained from simulation.
-> STEP07 covers unloaded gripper calibration. Physical grasp validation is pending.
+> Trial002 lifted the cube in one hardware run and missed it in another. ID6 reported overload during torque shutdown. Trial003 was generated offline only.
 
 ### 1.2 公開済みデータ
 
@@ -133,9 +135,9 @@ flowchart TD
         K[Gripper Mapping]
     end
 
-    subgraph REAL["Sim-to-Real - Planned"]
+    subgraph REAL["Sim-to-Real"]
         L[Physical Gripper Calibration]
-        M[motor_steps.json]
+        M[STEP09 JSON and JSONL]
         N[Physical SO-101]
         O[Simulation vs Real Evaluation]
     end
@@ -150,15 +152,16 @@ flowchart TD
     H --> I
     I --> J
     I --> K
-    K -.-> L
-    J -.-> M
-    L -.-> M
-    M -.-> N
-    N -.-> O
-    I -.-> O
+    K --> L
+    J --> M
+    L --> M
+    M --> N
+    N --> O
+    I --> O
+    O --> P[Trial003 offline correction]
 ```
 
-実線は実施済みの処理、破線は今後実施予定の処理を示します。
+実機の試行結果をSTEP09に戻し、補正候補をオフラインで生成しました。
 
 ---
 
@@ -187,7 +190,7 @@ flowchart TD
 
 ## 6. 実験工程（Experimental Pipeline）
 
-全9工程のうちSTEP01〜06をEC2で実行し、STEP07ではThinkPadで実機計測、EC2で解析を行いました。縮尺探索と全フレームの再現はSTEP03に統合しています。
+全10工程です。STEP01〜06はEC2、STEP07はThinkPadでの計測とEC2での解析、STEP08とSTEP10は実機試験、STEP09はEC2での指令生成と実測データの解析です。
 
 | STEP | プログラム | 内容 | 新環境 |
 |---|---|---|---|
@@ -199,8 +202,9 @@ flowchart TD
 | [05](#step05) | [05_SO101_Relative.py](scripts/05_SO101_Relative.py) | 相対関節角度の抽出・圧縮 | 再現済み |
 | [06](#step06) | [06_SO101_GripperMapping.py](scripts/06_SO101_GripperMapping.py) | グリッパー開口幅の算出 | 再現済み |
 | [07](#step07) | [07_SO101_Calibration.py](scripts/07_SO101_Calibration.py) | ID6ポイントと先端開口幅の対応付け | 実測・解析済み |
-| 08 | 逐次動作の検証 | motor_steps.json生成・逐次シミュレーション | 計画中 |
-| 09 | 実機評価 | 実機とシミュレーションの比較 | 計画中 |
+| [08](#step08) | 1.test_motor.py | 手動で把持・持ち上げを記録 | 実施済み |
+| [09](#step09) | [09_SO101_SimToReal.py](scripts/09_SO101_SimToReal.py) | JSON・JSONL生成と実測誤差の解析 | Trial003まで生成 |
+| [10](#step10) | 3.test_motor.py | SO-101の実機試験 | Trial001・002を実施 |
 
 ---
 
@@ -221,7 +225,7 @@ flowchart TD
 | 関節角度算出 | Inverse Kinematics |
 | 把持・保持動作 | Scripted Control |
 | 物理挙動検証 | MuJoCo |
-| 実機指令変換（予定） | Joint Mapping / Calibration |
+| 実機指令変換 | STEP09 相対角度・開口幅変換 |
 
 SO-101専用の追加学習は実施していません。
 
@@ -380,31 +384,17 @@ MuJoCo上のグリッパー関節角度と、
 
 実機のグリッパーを無負荷で開閉し、ID6の読取ポイントと指先の内側の距離を測定しました。開く方向と閉じる方向の対応曲線を別々に作り、STEP06の先端開口幅を実機の位置に換算しました。[測定手順と解析結果](#step07) を参照してください。
 
-### 7.9 STEP08 — Sequential Motion Generation（Planned）
+### 7.9 STEP08 — 手動把持試験
 
-シミュレーションで得られた関節軌道を、
-実機側の動作形式に変換します。
+[手動試験](#step08)で実機の初期姿勢と把持時の関節値を記録し、軌道変換後の比較に使いました。
 
-- 各関節の相対移動角度への変換
-- グリッパーの単位変換
-- 複数関節の同時動作から逐次動作への変換
-- 大きな移動角度の分割
-- motor_steps.jsonの生成
-- 逐次動作による再シミュレーション
+### 7.10 STEP09 — 軌道変換
 
-### 7.10 STEP09 — Sim-to-Real Evaluation（Planned）
+[STEP09](#step09)で同じキーフレームから単関節と同時関節の指令を生成しました。
 
-生成された動作指令を実機SO-101に適用し、
-シミュレーション結果との比較評価を行います。
+### 7.11 STEP10 — 実機評価
 
-評価項目として以下を予定しています。
-
-- 関節角度の追従誤差
-- 手先位置の変化
-- Cubeへの接近精度
-- 把持動作の再現性
-- Cubeの持ち上げ高さ
-- シミュレーションと実機の動作比較
+[STEP10](#step10)で同時関節指令を実行し、実測値と元の相対目標の差から次の補正候補を計算しました。
 
 ---
 
@@ -485,7 +475,7 @@ LeRobotのグリッパーポイントへの換算は[STEP07](#step07)で先端�
 | 最大復元誤差 | 0.223° |
 
 圧縮後のキーフレームは複数関節の同時動作を表しています。
-実機用の逐次動作への変換は今後実施します。
+STEP09で単関節JSONと同時関節JSONLに変換しました。
 
 ### 8.6 グリッパー開口幅
 
@@ -520,6 +510,8 @@ Cube保持時には、閉鎖指令角度と実際の関節角度に差が生じ�
 | 04 | <https://youtu.be/v0cVruJvnd0> | 指が閉じてからCubeが床を離れ、空中で保持されるまで |
 | 05 | <https://youtu.be/BwfXN69oOCA> | 6軸の目標角度、シミュレーション角度、圧縮後のキーフレーム |
 | 06 | <https://youtu.be/q73qahuCVXM> | グリッパー先端間とパッド間の距離の違い |
+| 10 · Trial001 | <https://youtu.be/XNpXB_gZ7dE> | 実機での接近、挟み込み、持ち上げ中の滑落 |
+| 10 · Trial002 | <https://youtu.be/n1RQuhD1fZk> | 関節の移動幅を最大2°に分割した実機試験 |
 
 ---
 
@@ -558,21 +550,23 @@ LeWM-SO101/
 │   ├── 04_SO101_Grasp.py
 │   ├── 05_SO101_Relative.py
 │   ├── 06_SO101_GripperMapping.py
-│   └── 07_SO101_Calibration.py
+│   ├── 07_SO101_Calibration.py
+│   └── 09_SO101_SimToReal.py
 ├── hardware/
 │   ├── 1.test_motor.py
 │   ├── 2.test_motor.py
+│   ├── 3.test_motor.py
 │   └── hw_requirements.txt
 ├── external/
 │   ├── le-wm/
 │   └── mujoco_menagerie/robotstudio_so101/
-├── examples/                 # step01/ 〜 step07/ の入力・結果例
+├── examples/                 # step01/ 〜 step09/（STEP10の実測を含む） の入力・結果例
 ├── checkpoints/hf_cube/      # ローカルに取得
 │   ├── config.json
 │   └── weights.pt
 ├── datasets/
 │   └── cube_single_expert.h5 # ローカルで展開
-├── results/                  # step01/ 〜 step06/ の実行別出力
+├── results/                  # step01/ 〜 step06/、step09/ の実行別出力
 └── logs/                     # 実行ログ
 ```
 
@@ -1219,6 +1213,7 @@ cd /opt/LeWM-SO101
 | 公開済みの結果を確認 | [評価値](examples/step01/summary.json)・[軌道](examples/step01/mpc_trajectory.csv) | リポジトリのみ |
 | 世界モデルの推論を再実行 | 第11章 → STEP01 | 学習済みモデル・Expertデータ・GPU |
 | 実機計測データを再解析 | [STEP07](#step07) | 保存済みCSVとPython環境。実機接続不要 |
+| 実機指令と補正候補を再生成 | [STEP09](#step09)・[STEP10](#step10) | 保存済みの入力と実測ログ。実機接続不要 |
 | 保存した指令から比較動画を生成 | [STEP02](#step02) | 11.1〜11.7の環境と examples/step01/ を使用。11.8・11.9は省略可能 |
 
 **手元で再現する場合**は、次の2通りから選べます。
@@ -1548,7 +1543,7 @@ STEP04の `joint_angles.csv`、`initial_angles.csv`、`ik.csv`、`summary.json` 
 
 `full_relative.csv` は全サンプル、`keyframes.csv` は圧縮後の同時目標です。`ctrl` は目標、`sim` はシミュレーションで実現した角度を示します。`delta` は同じ表の前行との差、`from_start` は初期位置との差です。
 
-0.223°は目標角度を復元したときの誤差です。`source_held` はSTEP04の判定を引き継いでいます。圧縮後の逐次動作による把持はSTEP08で評価する予定です。
+0.223°は目標角度を復元したときの誤差です。`source_held` はSTEP04の判定を引き継いでいます。STEP10では同時関節版を試しました。
 
 <a id="step06"></a>
 
@@ -1625,7 +1620,8 @@ SO-101にCubeを挟まず、ID6の読取値とグリッパー先端の内側同�
 | ファイル | 役割 |
 |---|---|
 | [hardware/1.test_motor.py](hardware/1.test_motor.py) | 今回使用した対話式の相対移動と位置表示 |
-| [hardware/2.test_motor.py](hardware/2.test_motor.py) | 今後の逐次実行用。JSONの各要素を順に読み、直前の実測位置に相対量を加算 |
+| [hardware/2.test_motor.py](hardware/2.test_motor.py) | 単関節JSONを保持目標から累積して実行 |
+| [hardware/3.test_motor.py](hardware/3.test_motor.py) | 同時関節JSONLを保持目標から累積して実行 |
 | [hardware/hw_requirements.txt](hardware/hw_requirements.txt) | ThinkPadの環境記録。EC2用の requirements.txt とは別管理 |
 
 測定にはThinkPadの既存の `lerobot` 仮想環境を使用しました。実験機のポートは `/dev/ttyACM0`、ロボットIDは `takeo_so101` です。別の機体では接続先と機体固有の較正設定を確認してください。実機環境の新規構築は未検証です。
@@ -1715,7 +1711,7 @@ wc -l examples/step07/keyframe_reference.csv
 | LIFT | 51.769 | 26.17 | 26.28 |
 | HOLD | 51.662 | 26.11 | 26.22 |
 
-**この表の値は、同じ開口幅に対応する絶対位置の推定値です。** `2.test_motor.py` が受け取る `angle` は直前の実測位置に加える相対量です。さらに、Cube接触中の実現開口幅だけでは把持力や閉じ指令を決められません。逐次指令の生成と再シミュレーションはSTEP08で扱います。
+**この表の値は、同じ開口幅に対応する絶対位置の推定値です。** STEP09では換算後の差分を指令に使います。開口幅だけから把持力は決まりません。
 
 | examples/step07/ のファイル | 内容 |
 |---|---|
@@ -1729,6 +1725,121 @@ wc -l examples/step07/keyframe_reference.csv
 
 ---
 
+<a id="step08"></a>
+
+### 12.9 STEP08 — 手動操作で把持できる姿勢を記録
+
+[実験記録](examples/step08/README.md) · [測定値](examples/step08/measurements.csv) · [写真](examples/step08/photos/)
+
+ThinkPadから `1.test_motor.py` を使い、50 mm角の木製Cubeへの接近、把持、持ち上げ、解放を手動で試しました。少し持ち上げてから再び閉じる操作を交え、約29 mmの持ち上げを目視と手計測で確認しました。この値は概算です。
+
+| 実機の状態 | ID1 ° | ID2 ° | ID3 ° | ID4 ° | ID5 ° | ID6 pt |
+|---|---:|---:|---:|---:|---:|---:|
+| 開始 | −1.80 | −6.24 | 17.71 | 101.98 | −84.70 | 67.21 |
+| 閉じる直前 | −1.80 | 3.16 | 35.82 | 81.76 | −87.87 | 67.21 |
+| 持ち上げ時 | −1.80 | 3.52 | 17.63 | 86.68 | −88.04 | 33.43 |
+
+STEP09ではこの記録を姿勢と観測範囲の比較に使います。手動の再把持操作は転移軌道に追加していません。支持台の高さが開始時と終了時で25 mm異なったため、復帰時の高さの差は補正に使っていません。
+
+<a id="step09"></a>
+
+### 12.10 STEP09 — EC2で実機用の相対指令を生成
+
+[変換コード](scripts/09_SO101_SimToReal.py) · [Trial001](examples/step09/trial001/) · [Trial002](examples/step09/trial002/) · [Trial003](examples/step09/trial003/)
+
+STEP05の50キーフレームからID1〜5の制御角度の差分を取り、ID6はSTEP06の指先開口幅をSTEP07の開閉方向別の表でポイントに換算してから差分を取ります。無負荷での開口幅から把持力は推定できません。Frame 0は差分の基準で、実機を初期姿勢に移動する指令は含みません。今回のID6初期参考値は38.285 pt（開口幅70.623 mm）です。
+
+各区間で上限を超える軸がある場合、全軸を同じ分割数で補間します。JSONLは1行で6軸の差分を表し、0の軸は直前の目標を維持します。JSONは各区間の非ゼロ差分をID昇順で1件ずつ並べます。両形式の累積目標はキーフレームごとに照合しています。途中で通る姿勢や所要時間は異なります。
+
+| 試行 | 角度上限 | ID6上限 | JSONL行数 | JSON命令数 | 用途 |
+|---|---:|---:|---:|---:|---|
+| Trial001 | 15° | 15 pt | 50 | 127 | 補正前の基準 |
+| Trial002 | 2° | 15 pt | 62 | 175 | 分割幅の比較 |
+| Trial003 | 2° | 15 pt | 62 | 175 | Trial002の実測を使った補正候補。実機未検証 |
+
+#### オフラインで再生成する
+
+リポジトリ直下でPython 3.10以降を使用します。出力先は `results/step09/trialNNN/` です。既存の出力がある場合は停止します。再生成時にその出力を置き換える場合だけ `--replace` を追加してください。
+
+```bash
+python -u scripts/09_SO101_SimToReal.py --trial 1 --max-deg 15 --max-gripper 15
+python -u scripts/09_SO101_SimToReal.py --trial 2 --max-deg 2 --max-gripper 15
+```
+
+| 保存ファイル | 内容 |
+|---|---|
+| sequential.json / simultaneous.jsonl | 単関節指令 / 同時関節指令 |
+| converted_trajectory.csv / timeline.csv | 変換後の軌道、元の時刻と命令番号の対応 |
+| calibration.json / calibration_report.json | 変換条件、ハッシュ、整合性と総移動量 |
+| outside_observed.csv | STEP08観測範囲と比較した軸別の超過量 |
+
+Trial002では50フレーム中40フレームがSTEP08の観測範囲外でした。これは比較用の値であり、機械的な限界や衝突判定には使っていません。
+
+<a id="step10"></a>
+
+### 12.11 STEP10 — SO-101実機での評価
+
+[単関節版](hardware/2.test_motor.py) · [同時関節版](hardware/3.test_motor.py) · [Trial002の実機ログ](examples/step09/trial002/hardware/feedback.json)
+
+ThinkPadで同時関節版を使用しました。両プレーヤーともトルクON直前の保持目標を起点に差分を累積します。支柱撤去後の実測値も別に記録します。次のコマンドは機器に接続せずに指令を確認します。
+
+```bash
+python hardware/2.test_motor.py examples/step09/trial002/sequential.json
+python hardware/3.test_motor.py examples/step09/trial002/simultaneous.jsonl
+```
+
+実機モードは `--live` を指定し、1でSTEP、2でAUTOを選びます。支持・接続確認、現在位置の保持、支柱撤去後の確認、実行、再支持、トルクOFF確認の順です。待機時間は既定で1命令2秒です。元のシミュレーション時間は再現していません。記録は入力ファイルの親ディレクトリの `runs/<制御方式>/<実行時刻>/` に出力します。
+
+| 実験 | 観察結果 |
+|---|---|
+| [Trial001（YouTube）](https://youtu.be/XNpXB_gZ7dE) | Cubeに到達し、端を挟んだ後、持ち上げ中に滑落 |
+| [Trial002（YouTube）](https://youtu.be/n1RQuhD1fZk)・高い初期姿勢 | Cubeの上でグリッパーが閉じ、空振り |
+| [Trial002（YouTube）](https://youtu.be/n1RQuhD1fZk)・低い初期姿勢 | 下降時に干渉の疑い。最終的に持ち上げを目視確認。高さは未計測 |
+
+**同じTrial002のJSONLでも初期姿勢によって結果が変わりました。** トルクON後のID2・ID3は高い姿勢で −13.19°・2.86°、低い姿勢で +1.58°・11.82°でした。初期条件が異なるため、分割幅を小さくした効果だけを取り出すことはできません。
+
+> **実機試験時の異常**　低い姿勢の試行では62件の移動後の読取値を取得しましたが、終了時にID6のトルクOFF書き込みで `Overload error` が発生しました。全軸のトルクOFFは確認できていません。プレーヤーに机との衝突検出や把持力制御はありません。実機試験はここで終了し、過負荷の原因調査と初期姿勢の再現を次の課題としました。
+
+#### Trial003 — 実測を反映した補正候補の作成（EC2、実機未実行）
+
+STEP10のログをSTEP09に戻して計算しました。対象はTrial002の低い姿勢での実行 `1798580316782078850` です。元の指令と `feedback.json` のハッシュを照合し、62件の送信前後の記録を使用しました。
+
+初期姿勢の違いが手先の移動に及ぼす影響を調べるため、開始位置の差と、開始後に実際に動いた量の差を分けました。ID1〜5はSTEP08の初期姿勢、ID6はSTEP09のFrame 0換算値を比較基準にしています。
+
+| 支柱撤去後の実測 − 基準 | ID1 | ID2 | ID3 | ID4 | ID5 | ID6 |
+|---|---:|---:|---:|---:|---:|---:|
+| 初期差 | −0.178° | +7.910° | −5.974° | −0.266° | +0.173° | −4.786 pt |
+
+補正対象は **ID2・3・4の開始時からの相対移動角度** です。各キーフレームで次の計算を行いました。
+
+1. 実機の相対移動量 ＝ その時点の実測角度 − 支柱撤去後の開始角度
+2. 移動誤差 ＝ 元のシミュレーション由来の相対目標 − 実機の相対移動量
+3. Trial003の相対目標 ＝ Trial002の相対目標 ＋ 0.2 × 移動誤差
+
+元の目標が変化しない区間では直前の補正量を維持します。初期角度の差は直接加算せず、手先高さの差をmm単位で補正する処理もありません。関節の追従誤差には重力や接触なども影響し得るため、初期姿勢だけが原因とは断定できません。
+
+```bash
+python -u scripts/09_SO101_SimToReal.py \
+    --trial 3 --max-deg 2 --max-gripper 15 \
+    --feedback examples/step09/trial002/hardware/feedback.json \
+    --apply-feedback --ids 2,3,4 --rate 0.2
+```
+
+分析だけを行う場合は未使用の試行番号を指定し、最後の行と直前の行末のバックスラッシュを省きます。中断ログは分析のみ可能です。
+
+| 関節の総移動量 | Trial002 | Trial003 |
+|---|---:|---:|
+| ID2 | 32.004° | 33.130° |
+| ID3 | 18.586° | 20.070° |
+| ID4 | 40.763° | 41.056° |
+| ID6 | 52.051 pt | 52.051 pt |
+
+[誤差集計](examples/step09/trial003/feedback_analysis.json) · [命令別誤差](examples/step09/trial003/feedback_errors.csv) · [補正条件](examples/step09/trial003/correction_report.json) · [フレーム別補正量](examples/step09/trial003/correction.csv)
+
+Trial003は50フレームの累積指令の一致を確認した段階です。把持や過負荷の改善は未評価です。
+
+---
+
 ## 13. 現在の制約と今後の課題（Limitations and Future Work）
 
 ### 13.1 現在の制約
@@ -1739,13 +1850,13 @@ wc -l examples/step07/keyframe_reference.csv
 - XZ平面への軌道投影
 - ロボット機構の違いによる軌道縮尺の制約
 - 単一実験条件における評価
-- 実機における把持動作の再現性が未検証
+- 実機の初期姿勢にばらつきがあり、把持成功率は未確定
 
 ### 13.2 今後の課題
 
 - 実機とシミュレーションの関節角度の対応付け
 - グリッパー開閉の反復測定と、Cube接触時の開口幅・保持性能の評価
-- 複数関節の同時動作から逐次動作への変換
+- Frame 0の固定指先下端の高さ（モデル上で机面から約67 mm）、傾き、開口幅、Cubeの位置をそろえ、過負荷の原因を検証
 - 実機における重力、摩擦、バックラッシュの影響の評価
 - 異なるCubeサイズおよび初期位置への汎化性能
 - Sim-to-Realにおける動作精度の評価
