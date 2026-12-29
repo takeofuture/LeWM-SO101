@@ -1793,7 +1793,7 @@ python hardware/3.test_motor.py examples/step09/trial002/simultaneous.jsonl
 | 実験 | 観察結果 |
 |---|---|
 | [Trial001（YouTube）](https://youtu.be/XNpXB_gZ7dE) | Cubeに到達し、端を挟んだ後、持ち上げ中に滑落 |
-| [Trial002（YouTube）](https://youtu.be/n1RQuhD1fZk)・高い初期姿勢 | Cubeの上でグリッパーが閉じ、空振り |
+| 高い初期姿勢 | Cubeの上でグリッパーが閉じ、空振り |
 | [Trial002（YouTube）](https://youtu.be/n1RQuhD1fZk)・低い初期姿勢 | 下降時に干渉の疑い。最終的に持ち上げを目視確認。高さは未計測 |
 
 **同じTrial002のJSONLでも初期姿勢によって結果が変わりました。** トルクON後のID2・ID3は高い姿勢で −13.19°・2.86°、低い姿勢で +1.58°・11.82°でした。初期条件が異なるため、分割幅を小さくした効果だけを取り出すことはできません。
