@@ -1,0 +1,12 @@
+{
+  "approach": 15,
+  "descend": 30,
+  "grasp": 40,
+  "lift": 55,
+  "carry": 70,
+  "hold": 85,
+  "lower": 105,
+  "open": 115,
+  "retreat": 130,
+  "settle": 140
+}

@@ -1,0 +1,198 @@
+[
+  {
+    "block": 0,
+    "horizon": 5,
+    "predicted_cost": 0.0721135288476944,
+    "observed_mse": 0.014110091142356396,
+    "phase": "approach"
+  },
+  {
+    "block": 1,
+    "horizon": 5,
+    "predicted_cost": 0.07090646773576736,
+    "observed_mse": 0.038837730884552,
+    "phase": "approach"
+  },
+  {
+    "block": 2,
+    "horizon": 5,
+    "predicted_cost": 0.057919614017009735,
+    "observed_mse": 0.02510710060596466,
+    "phase": "approach"
+  },
+  {
+    "block": 3,
+    "horizon": 5,
+    "predicted_cost": 0.04520921781659126,
+    "observed_mse": 0.02227969281375408,
+    "phase": "descend"
+  },
+  {
+    "block": 4,
+    "horizon": 5,
+    "predicted_cost": 0.03753308206796646,
+    "observed_mse": 0.01929953135550022,
+    "phase": "descend"
+  },
+  {
+    "block": 5,
+    "horizon": 5,
+    "predicted_cost": 0.04328195005655289,
+    "observed_mse": 0.09702477604150772,
+    "phase": "descend"
+  },
+  {
+    "block": 6,
+    "horizon": 5,
+    "predicted_cost": 0.06133946031332016,
+    "observed_mse": 0.21027572453022003,
+    "phase": "grasp"
+  },
+  {
+    "block": 7,
+    "horizon": 5,
+    "predicted_cost": 0.05815500766038895,
+    "observed_mse": 0.017419664189219475,
+    "phase": "grasp"
+  },
+  {
+    "block": 8,
+    "horizon": 5,
+    "predicted_cost": 0.042293719947338104,
+    "observed_mse": 0.0546228401362896,
+    "phase": "lift"
+  },
+  {
+    "block": 9,
+    "horizon": 5,
+    "predicted_cost": 0.046610720455646515,
+    "observed_mse": 0.08321887999773026,
+    "phase": "lift"
+  },
+  {
+    "block": 10,
+    "horizon": 5,
+    "predicted_cost": 0.0448123998939991,
+    "observed_mse": 0.004433210473507643,
+    "phase": "lift"
+  },
+  {
+    "block": 11,
+    "horizon": 5,
+    "predicted_cost": 0.037760935723781586,
+    "observed_mse": 0.038312021642923355,
+    "phase": "carry"
+  },
+  {
+    "block": 12,
+    "horizon": 5,
+    "predicted_cost": 0.02631460502743721,
+    "observed_mse": 0.015205060131847858,
+    "phase": "carry"
+  },
+  {
+    "block": 13,
+    "horizon": 4,
+    "predicted_cost": 0.027103450149297714,
+    "observed_mse": 0.02983647771179676,
+    "phase": "carry"
+  },
+  {
+    "block": 14,
+    "horizon": 3,
+    "predicted_cost": 0.01298507023602724,
+    "observed_mse": 0.032301049679517746,
+    "phase": "hold"
+  },
+  {
+    "block": 15,
+    "horizon": 2,
+    "predicted_cost": 0.004773853346705437,
+    "observed_mse": 0.014272836036980152,
+    "phase": "hold"
+  },
+  {
+    "block": 16,
+    "horizon": 1,
+    "predicted_cost": 0.002733431989327073,
+    "observed_mse": 0.01426641270518303,
+    "phase": "hold"
+  },
+  {
+    "block": 17,
+    "horizon": 5,
+    "predicted_cost": 0.05325661227107048,
+    "observed_mse": 0.07493926584720612,
+    "phase": "lower"
+  },
+  {
+    "block": 18,
+    "horizon": 5,
+    "predicted_cost": 0.04704396054148674,
+    "observed_mse": 0.03476965054869652,
+    "phase": "lower"
+  },
+  {
+    "block": 19,
+    "horizon": 5,
+    "predicted_cost": 0.06119084358215332,
+    "observed_mse": 0.005844971630722284,
+    "phase": "lower"
+  },
+  {
+    "block": 20,
+    "horizon": 5,
+    "predicted_cost": 0.06724710762500763,
+    "observed_mse": 0.03421211987733841,
+    "phase": "lower"
+  },
+  {
+    "block": 21,
+    "horizon": 5,
+    "predicted_cost": 0.07251711189746857,
+    "observed_mse": 0.28421616554260254,
+    "phase": "open"
+  },
+  {
+    "block": 22,
+    "horizon": 5,
+    "predicted_cost": 0.078248992562294,
+    "observed_mse": 0.12881089746952057,
+    "phase": "open"
+  },
+  {
+    "block": 23,
+    "horizon": 5,
+    "predicted_cost": 0.2152806967496872,
+    "observed_mse": 0.2695581912994385,
+    "phase": "retreat"
+  },
+  {
+    "block": 24,
+    "horizon": 4,
+    "predicted_cost": 0.3269980251789093,
+    "observed_mse": 0.39078661799430847,
+    "phase": "retreat"
+  },
+  {
+    "block": 25,
+    "horizon": 3,
+    "predicted_cost": 0.35411497950553894,
+    "observed_mse": 0.296071857213974,
+    "phase": "retreat"
+  },
+  {
+    "block": 26,
+    "horizon": 2,
+    "predicted_cost": 0.2932160794734955,
+    "observed_mse": 0.28367483615875244,
+    "phase": "settle"
+  },
+  {
+    "block": 27,
+    "horizon": 1,
+    "predicted_cost": 0.24476993083953857,
+    "observed_mse": 0.3175114691257477,
+    "phase": "settle"
+  }
+]

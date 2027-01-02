@@ -20,7 +20,7 @@
 >
 > **実機結果**　LeWM由来のXZ軌道とスクリプトによる把持動作をSO-101に移し、Trial002でCubeの持ち上げを確認しました。同じ指令で空振りも発生し、持ち上げ後のトルクOFF時にはID6の過負荷エラーを記録しました。Trial003は補正候補の生成までです。
 
-[再現手順](#reproduction) · [STEP01の結果](examples/step01/summary.json) · [全動作指令](examples/step01/all_actions.csv) · [STEP02の動画を生成](#step02) · [デモ動画6本](#videos) · [STEP03〜06の実行](#step03) · [STEP07の実測と解析](#step07) · [手動試験](#step08) · [指令生成](#step09) · [実機結果・補正](#step10)
+[再現手順](#reproduction) · [STEP01の結果](examples/step01/summary.json) · [全動作指令](examples/step01/all_actions.csv) · [STEP02の動画を生成](#step02) · [デモ動画6本](#videos) · [STEP03〜06の実行](#step03) · [STEP07の実測と解析](#step07) · [手動試験](#step08) · [指令生成](#step09) · [実機結果・補正](#step10) · [提出後の追加実験 STEP01A〜F（Pick and Place）](#extra-01f)
 
 ---
 
@@ -1943,3 +1943,94 @@ See [LICENSE.md](LICENSE.md) for details.
 ---
 
 Copyright © 2026 Takeo Shibata
+
+---
+
+<a id="extra-01f"></a>
+
+## 18. 提出後の追加実験（2027/01/02）｜STEP01A〜F
+
+> 最終課題の提出後に、UR5eのシミュレーションで行った追加実験です。提出時のSTEP01〜10の結果はそのまま残しています。今回の軌道はSO-101のシミュレーションおよび実機では未検証です。
+
+### 18.1 何を試したか
+
+学習済みLeWMを追加学習せずに使い、手先の開始位置、Cubeの配置、目標位置、一辺の長さを変えたときに、どこまで動作を計画できるか調べました。実機で使うCubeに合わせ、D以降は一辺を50 mmにしました。
+
+| STEP | 変更した条件（単位 mm） | 観察した結果 |
+|---|---|---|
+| A | 手先の開始位置を (250, −200, 300) に変更 | 斜めから接近して持ち上げた。目標付近で上下動が残った。 |
+| B | Cubeの初期Yを −150、−70 に変更 | −150では把持に失敗し、−70では把持できた。 |
+| C | 搬送先のYを +40、+60、+70、+80 に変更 | +70では途中で落下し、+80では搬送できた。短距離でも失敗があった。 |
+| D | 一辺を40から50に変更 | 50でも把持・持ち上げを確認した。 |
+| E | A〜Dの設定項目を同時に変更 | 50のCubeを持ち上げて搬送できた。手先の振動が残った。 |
+| F | Eに下降・解放・退避を追加 | 設置後の位置誤差は21.51 mm。目標の15 mm以内には届かなかった。 |
+
+A〜Eは各試行での観察記録です。複数シードでの成功率は未評価です。**追加実験の保存例は[STEP01F](examples/step01F/)のみ**です。
+
+### 18.2 STEP01F ｜ Pick and Place
+
+手先を (280, −150, 270) mm から動かし、Cubeの中心を (500, −30, 25) mm から (480, 50, 25) mm へ移します。搬送時の中心高さは150 mmです。今回は設置後に上方へ退避するまでを対象とし、初期位置への復帰は省きました。
+
+スクリプトで生成した参照動作（Reference）の画像をLeWMで潜在表現に変換します。MPCでは、CEMで探索した手先のXYZ動作候補について未来の潜在表現を予測し、参照画像に近い候補を選びます。グリッパーの開閉時刻はスクリプトで指定しています。
+
+[比較動画（左 Reference／右 LeWM MPC）](examples/step01F/comparison.mp4) · [実行設定](examples/step01F/config.json) · [参照結果](examples/step01F/reference.json) · [推論結果](examples/step01F/mpc.json) · [推論軌道](examples/step01F/mpc_states.csv) · [計画ログ](examples/step01F/planning.json)
+
+| 指標 | Reference | LeWM MPC |
+|---|---:|---:|
+| 最大持ち上げ量 | 123.15 mm | 139.75 mm |
+| 搬送・保持終了時のCube位置誤差 | 3.53 mm | 9.32 mm |
+| 設置後の最後の5ステップでの最大位置誤差 | 1.11 mm | 21.51 mm |
+| 総合判定 | 成功 | 未達（placed = false） |
+
+下降終了時にはCubeが目標から15 mm以内にありましたが、最終位置は (492.83, 67.26, 24.96) mm でした。解放から退避までのどの時点でずれたかは、手先とCubeの軌道を比較して検証します。手先の最終Yも参照値 +50.58 mm に対して −319.25 mm と大きく外れました。判定項目の `stable` はCubeの静止を示すため、退避後の手先の安定性は別途評価する必要があります。
+
+### 18.3 再実行
+
+[再現手順](#reproduction)のSTEP01と同じ環境・データセット・学習済み重みを使用します。リポジトリ直下で実行してください。位置と一辺の単位はmです。[共通処理](scripts/lewm_xyz.py)の既定シードは42です。
+
+```bash
+python -u scripts/01A_RobotStart.py --robot-start 0.25 -0.20 0.30 --fps 15
+python -u scripts/01B_CubeStart.py --cube-start 0.50 -0.07 --fps 15
+python -u scripts/01C_CubeGoal.py --cube-goal 0.48 0.08 0.15 --fps 15
+python -u scripts/01D_CubeSize.py --cube-size 0.05 --fps 15
+python -u scripts/01E_Combined.py --robot-start 0.28 -0.15 0.27 \
+    --cube-start 0.50 -0.03 --cube-goal 0.48 0.05 0.15 --cube-size 0.05 --fps 15
+
+# Fの保存例と同じ条件。設置時の中心高さは一辺の半分。
+python -u scripts/01F_PickAndPlace.py \
+    --robot-start 0.28 -0.15 0.27 \
+    --cube-start 0.50 -0.03 \
+    --cube-goal 0.48 0.05 0.025 \
+    --lift-height 0.15 --cube-size 0.05 \
+    --no-return-home --seed 42 --fps 15
+```
+
+Fの出力先は `results/step01F/<実行ID>/` です。保存例の実行IDは `1798914161732220844` です。参照動作のみを確認する場合は `--reference-only` を追加します。
+
+### 18.4 保存例の更新とGitへの反映（管理者向け）
+
+以下は上記の試行を公開するための手順です。再実行した結果を使う場合は実行IDを変更してください。既存の保存例を上書きしないよう、新規ディレクトリにコピーします。
+
+```bash
+(
+    set -eu
+    src=results/step01F/1798914161732220844
+    dst=examples/step01F
+    files=(config.json phases.json reference.json mpc.json planning.json
+           reference_states.csv reference_actions.csv mpc_states.csv mpc_actions.csv comparison.mp4)
+    for f in "${files[@]}"; do test -s "$src/$f" || { echo "Missing: $src/$f"; exit 1; }; done
+    mkdir -p examples
+    mkdir "$dst"
+    for f in "${files[@]}"; do cp "$src/$f" "$dst/"; done
+    git add -- README.md scripts/01{A_RobotStart,B_CubeStart,C_CubeGoal,D_CubeSize,E_Combined,F_PickAndPlace}.py scripts/lewm_xyz.py
+    for f in "${files[@]}"; do git add -f -- "$dst/$f"; done
+    git diff --cached --stat
+)
+```
+
+ステージ済みの変更がREADME、上記のPythonファイル7本、Fの保存例10点だけであることを確認してから、作業中のブランチに反映します。
+
+```bash
+git commit -m "Add post-submission LeWM experiments 01A–F and 01F pick-and-place example"
+git push origin HEAD
+```
